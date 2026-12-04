@@ -199,18 +199,17 @@ describe('agent conveniences', () => {
     watcher.stop();
     expect(seen).toEqual(['Nowa · Specjalistka ds. operacji']);
   });
-  it('service plist passes proxy settings but never secrets', () => {
+  it('service plist passes PATH but never secrets', () => {
     const plist = launchAgentPlist({
       node: '/usr/local/bin/node',
       repo: '/Users/a&b/pracka',
       port: 4319,
       env: {
-        HTTPS_PROXY: 'http://proxy:8080',
         SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x',
         PATH: '/bin',
       },
     });
-    expect(plist).toContain('<key>HTTPS_PROXY</key><string>http://proxy:8080</string>');
+    expect(plist).toContain('<key>PATH</key><string>/bin</string>');
     expect(plist).toContain('/Users/a&amp;b/pracka/.env');
     expect(plist).not.toContain('sb_secret');
   });

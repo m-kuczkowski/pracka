@@ -46,7 +46,6 @@
     "react-dom": "19.3.0",
     "server-only": "0.0.1",
     "tailwind-merge": "3.7.0",
-    "undici": "7.30.5",
     "zod": "4.6.5"
   },
   "devDependencies": {

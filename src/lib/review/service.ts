@@ -1,22 +1,14 @@
 import path from 'node:path';
 
 export const SERVICE_LABEL = 'com.jobpilot.review';
-const PASSED_ENV = [
-  'PATH',
-  'HTTPS_PROXY',
-  'HTTP_PROXY',
-  'NO_PROXY',
-  'https_proxy',
-  'http_proxy',
-  'no_proxy',
-];
+const PASSED_ENV = ['PATH'];
 const xml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * macOS LaunchAgent keeping the review page available at a fixed address, independent of
- * agent sessions. Secrets stay in .env, which the service reads at start; only proxy settings
- * and PATH from the installing shell are copied into the plist.
+ * agent sessions. Secrets stay in .env, which the service reads at start; only PATH from the
+ * installing shell is copied into the plist.
  */
 export function launchAgentPlist(opts: {
   node: string;

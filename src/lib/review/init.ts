@@ -54,10 +54,6 @@ export async function init(o: InitOptions): Promise<boolean> {
     o.log('Te same wartości co na drugim komputerze. Potem uruchom init ponownie.');
     return false;
   }
-  if (o.env.HTTPS_PROXY && !o.env.NODE_EXTRA_CA_CERTS)
-    o.log(
-      'Uwaga: wykryto proxy. Jeśli połączenie zgłosi błąd certyfikatu, dopisz do .env NODE_EXTRA_CA_CERTS=<pakiet PEM z certyfikatem głównym proxy>.',
-    );
 
   if (!o.env.WORKSPACE_ID) {
     const ws = await discoverWorkspace(o.env);

@@ -68,11 +68,10 @@ Wykonaj te kroki przy pierwszej pracy na danym komputerze albo gdy dowolne polec
    - sprawdza tabele i prywatny bucket, wykonuje `selftest` i na macOS instaluje usługę strony przeglądu pod `http://127.0.0.1:4319` (uruchamia się z systemem i powiadamia o nowym CV). `--no-service` pomija usługę.
 3. Oczekiwany koniec: linia `Gotowe.`. Przy błędzie:
    - `Brak tabel` — zastosuj migracje z `supabase/migrations` (`npx supabase db push` po `npx supabase link`) albo poproś użytkownika o wklejenie ich w SQL Editor (`cat supabase/migrations/*.sql | pbcopy`);
-   - błąd certyfikatu lub połączenia za proxy firmowym — dopisz do `.env` `NODE_EXTRA_CA_CERTS=<pakiet PEM z certyfikatem głównym proxy>`, a na macOS wyeksportuj certyfikat z pęku kluczy, jeśli go brak w pakiecie;
    - `launchctl` — patrz uwagi dla Codex poniżej.
 4. Opcjonalny test z drugim agentem: obaj jednocześnie wykonujecie `npm run review -- reserve TEST-1`; dokładnie jeden dostaje `"ok": true` i wykonuje `release TEST-1`.
 
-Po zmianie `.env` lub ustawień proxy wykonaj ponownie `npm run review -- install`. `uninstall` usuwa usługę.
+Po zmianie `.env` wykonaj ponownie `npm run review -- install`. `uninstall` usuwa usługę.
 
 ### Codex i Claude Code
 

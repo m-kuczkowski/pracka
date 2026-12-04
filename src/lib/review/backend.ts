@@ -1,29 +1,13 @@
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { rootCertificates } from 'node:tls';
 import { createClient } from '@supabase/supabase-js';
-import { EnvHttpProxyAgent, fetch as undiciFetch } from 'undici';
 import { FileBackend, ReviewError, type ReviewBackend } from './store';
 import { SupabaseBackend } from './supabase';
 
 type Env = Record<string, string | undefined>;
-/**
- * Node's built-in fetch ignores HTTPS_PROXY. Behind a corporate proxy, requests go through an
- * env-aware agent; NODE_EXTRA_CA_CERTS is applied explicitly for TLS-intercepting proxies.
- */
-function proxyFetch(env: Env): typeof fetch | undefined {
-  if (!(env.HTTPS_PROXY || env.https_proxy)) return undefined;
-  const extra = env.NODE_EXTRA_CA_CERTS ? readFileSync(env.NODE_EXTRA_CA_CERTS, 'utf8') : null;
-  const tls = extra ? { ca: [...rootCertificates, extra] } : undefined;
-  const dispatcher = new EnvHttpProxyAgent({ requestTls: tls, proxyTls: tls });
-  return ((input: Parameters<typeof undiciFetch>[0], init?: Parameters<typeof undiciFetch>[1]) =>
-    undiciFetch(input, { ...init, dispatcher })) as unknown as typeof fetch;
-}
 function client(env: Env) {
   return createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: proxyFetch(env) },
   });
 }
 
@@ -130,7 +114,7 @@ export async function discoverWorkspace(env: Env = process.env) {
     throw new ReviewError(
       'Nie można odczytać workspace (' +
         (error.code || error.message) +
-        ') — sprawdź klucze Supabase, migracje i proxy',
+        ') — sprawdź klucze Supabase i migracje',
     );
   if (data.length > 1)
     throw new ReviewError(
