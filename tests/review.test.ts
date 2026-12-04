@@ -12,8 +12,11 @@ import {
   pendingDecisions,
   reservation,
   reviewItems,
+  waitForDecisions,
 } from '../src/lib/review/store';
-import { createReviewServer } from '../src/lib/review/server';
+import { createReviewServer, watchNewCVs } from '../src/lib/review/server';
+import { packageFromArgs } from '../src/lib/review/cli';
+import { launchAgentPlist } from '../src/lib/review/service';
 import { reviewBackend } from '../src/lib/review/backend';
 import { selfTest } from '../src/lib/review/selftest';
 
@@ -132,6 +135,84 @@ describe('review flow', () => {
   });
 });
 
+describe('agent conveniences', () => {
+  it('builds a package from flags, keeps repeated changes and shows them per version', async () => {
+    const input = packageFromArgs(
+      [
+        'FLAG-1',
+        '--cv',
+        'cv.pdf',
+        '--company',
+        'Firma',
+        '--title',
+        'Analityczka',
+        '--change',
+        'Skrócono podsumowanie',
+        '--change',
+        'Dodano SQL',
+        '--risk',
+        'Brak SAP',
+      ],
+      'codex',
+      dir,
+    );
+    expect(input).toMatchObject({
+      offerId: 'FLAG-1',
+      agent: 'codex',
+      cv: pdf,
+      risks: ['Brak SAP'],
+    });
+    await reservation(backend, 'FLAG-1', 'codex', 'reserve');
+    const item = await addPackage(backend, input);
+    expect(item.versions[0].changes).toEqual(['Skrócono podsumowanie', 'Dodano SQL']);
+  });
+  it('wait returns empty after the timeout and the decision once it arrives', async () => {
+    expect(
+      await waitForDecisions(backend, 'codex', {
+        offerId: 'FLAG-1',
+        timeoutMs: 50,
+        intervalMs: 10,
+      }),
+    ).toEqual([]);
+    const waiting = waitForDecisions(backend, 'codex', {
+      offerId: 'FLAG-1',
+      timeoutMs: 5000,
+      intervalMs: 20,
+    });
+    await decide(backend, { offerId: 'FLAG-1', version: 1, type: 'accept' });
+    expect((await waiting).map((d) => d.sheetStatus)).toEqual(['Zatwierdzona']);
+  });
+  it('notifies only about CVs added after the watcher started', async () => {
+    const fresh = new FileBackend(path.join(dir, 'watch'));
+    await reservation(fresh, 'OLD', 'codex', 'reserve');
+    await addPackage(fresh, pkg({ offerId: 'OLD' }));
+    const seen: string[] = [];
+    const watcher = watchNewCVs(fresh, (t) => seen.push(t), 60000);
+    await watcher.ready;
+    await reservation(fresh, 'NEW', 'claude', 'reserve');
+    await addPackage(fresh, pkg({ offerId: 'NEW', agent: 'claude', company: 'Nowa' }));
+    await watcher.check();
+    await watcher.check();
+    watcher.stop();
+    expect(seen).toEqual(['Nowa · Specjalistka ds. operacji']);
+  });
+  it('service plist passes proxy settings but never secrets', () => {
+    const plist = launchAgentPlist({
+      node: '/usr/local/bin/node',
+      repo: '/Users/a&b/pracka',
+      port: 4319,
+      env: {
+        HTTPS_PROXY: 'http://proxy:8080',
+        SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x',
+        PATH: '/bin',
+      },
+    });
+    expect(plist).toContain('<key>HTTPS_PROXY</key><string>http://proxy:8080</string>');
+    expect(plist).toContain('/Users/a&amp;b/pracka/.env');
+    expect(plist).not.toContain('sb_secret');
+  });
+});
+
 describe('self-test', () => {
   it('passes end to end and removes its record', async () => {
     const fresh = new FileBackend(path.join(dir, 'selftest'));
@@ -152,7 +233,10 @@ describe('review server', () => {
     try {
       const page = await fetch(base + '/');
       expect(page.headers.get('content-security-policy')).toContain("script-src 'nonce-");
-      expect(await page.text()).toContain(token);
+      const html = await page.text();
+      expect(html).toContain(token);
+      const script = /<script nonce="[^"]+">([\s\S]*)<\/script>/.exec(html)![1];
+      expect(() => new Function(script)).not.toThrow();
       const items = await (await fetch(base + '/api/items')).json();
       expect(items.items.map((i: { offerId: string }) => i.offerId)).toContain('PL-002');
       const cv = await fetch(base + '/cv/PL-002/1');

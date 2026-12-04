@@ -20,6 +20,8 @@ export type Version = {
   version: number;
   file: string;
   createdAt: string;
+  /** What the agent changed compared with the original CV, shown to the candidate. */
+  changes?: string[];
   decision: Decision | null;
 };
 export type ReservationState = 'reserved' | 'prepared' | 'sending' | 'unclear' | 'sent';
@@ -74,6 +76,7 @@ export const packageSchema = z
       .default(null),
     summary: z.string().max(4000).default(''),
     risks: z.array(z.string().max(500)).max(30).default([]),
+    changes: z.array(z.string().min(1).max(300)).max(10).default([]),
     cv: z.string().min(1),
   })
   .strict();
@@ -209,10 +212,10 @@ export async function addPackage(backend: ReviewBackend, input: unknown): Promis
   await backend.putFile(pkg.offerId, file, bytes);
   const { item } = await mutate(backend, pkg.offerId, (item) => {
     if (check(item) !== version) throw new ReviewError('Inna wersja została dodana równocześnie');
-    const { cv: _cv, ...meta } = pkg;
+    const { cv: _cv, changes, ...meta } = pkg;
     void _cv;
     Object.assign(item, meta);
-    item.versions.push({ version, file, createdAt: now(), decision: null });
+    item.versions.push({ version, file, createdAt: now(), changes, decision: null });
     item.reservation = { agent: pkg.agent, state: 'prepared', updatedAt: now(), expiresAt: null };
   });
   return item;
@@ -264,6 +267,24 @@ export async function pendingDecisions(
           ]
         : [];
     });
+}
+
+/** Blocks until the agent has decisions to apply (or the timeout passes); saves polling turns. */
+export async function waitForDecisions(
+  backend: ReviewBackend,
+  agent: string,
+  options: { timeoutMs?: number; intervalMs?: number; offerId?: string } = {},
+): Promise<PendingDecision[]> {
+  const deadline = Date.now() + (options.timeoutMs ?? 30 * 60000);
+  for (;;) {
+    const found = (await pendingDecisions(backend, agent)).filter(
+      (d) => !options.offerId || d.offerId === options.offerId,
+    );
+    if (found.length || Date.now() >= deadline) return found;
+    await new Promise((r) =>
+      setTimeout(r, Math.min(options.intervalMs ?? 10000, Math.max(0, deadline - Date.now()))),
+    );
+  }
 }
 
 export async function acknowledge(backend: ReviewBackend, offerId: string, version?: number) {

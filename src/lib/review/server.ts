@@ -1,7 +1,8 @@
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { ZodError } from 'zod';
-import { ReviewError, cvFile, decide, reviewItems, type ReviewBackend } from './store';
+import { ReviewError, cvFile, decide, latest, reviewItems, type ReviewBackend } from './store';
 import { reviewPage } from './page';
 
 const MAX_BODY = 16 * 1024;
@@ -114,4 +115,47 @@ export async function isReviewServer(port: number) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Calls `notify` for CV versions that appear after the first check, so a restart does not
+ * repeat old notifications. Returns a stop function.
+ */
+export function watchNewCVs(
+  backend: ReviewBackend,
+  notify: (text: string) => void,
+  intervalMs = 30000,
+) {
+  let seen: Set<string> | null = null;
+  const check = async () => {
+    try {
+      const pending = (await reviewItems(backend)).filter((i) => !latest(i)?.decision);
+      const keys = new Map(pending.map((i) => [i.offerId + '#' + latest(i)!.version, i]));
+      if (seen)
+        for (const [key, item] of keys)
+          if (!seen.has(key)) notify(`${item.company} · ${item.title}`);
+      seen = new Set(keys.keys());
+    } catch {
+      /* Temporary network errors are retried on the next tick. */
+    }
+  };
+  const ready = check();
+  const timer = setInterval(() => void ready.then(check), intervalMs);
+  return { stop: () => clearInterval(timer), check, ready };
+}
+export function macNotification(text: string) {
+  if (process.platform !== 'darwin') return;
+  spawn(
+    'osascript',
+    [
+      '-e',
+      'on run argv',
+      '-e',
+      'display notification (item 1 of argv) with title "Nowe CV do przejrzenia" sound name "Glass"',
+      '-e',
+      'end run',
+      text,
+    ],
+    { stdio: 'ignore' },
+  ).on('error', () => {});
 }

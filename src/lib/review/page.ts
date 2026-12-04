@@ -28,11 +28,15 @@ button:disabled{opacity:.5;cursor:wait}.accept{background:var(--ok);border-color
 .st-accept{color:var(--ok)}.st-fix{color:var(--fix)}.st-reject{color:var(--no)}
 dialog{border:1px solid var(--line);border-radius:12px;padding:20px;width:min(560px,92vw);background:var(--card);color:var(--text)}
 dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.changes{margin:10px 0 0;padding:10px 14px 10px 30px;border-left:3px solid var(--accent);background:var(--bg);border-radius:6px}
+.changes-title{font-size:13px;font-weight:600;margin:12px 0 0}.hint{margin-left:auto;font-size:12px;color:var(--muted)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips button{padding:4px 10px;font-size:13px;border-radius:99px}
 .error{color:var(--no);min-height:1.5em;margin:6px 0 0}#toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;display:none}
 </style>
 </head>
 <body>
-<header><h1>Przegląd CV od agentów</h1><span class="count" id="count"></span></header>
+<header><h1>Przegląd CV od agentów</h1><span class="count" id="count"></span><span class="hint">Pierwsze CV: <kbd>A</kbd> akceptuj · <kbd>P</kbd> popraw · <kbd>N</kbd> nie wysyłaj</span></header>
 <main>
 <section id="pending"></section>
 <section class="card" id="history-card"><h2 class="title">Ostatnie decyzje</h2><div id="decided"></div></section>
@@ -41,6 +45,7 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
 <form method="dialog" id="dialog-form">
 <h2 class="title" id="dialog-title"></h2>
 <p class="meta" id="dialog-help"></p>
+<div class="chips" id="dialog-chips"></div>
 <textarea id="dialog-text" maxlength="4000"></textarea>
 <p class="error" id="dialog-error"></p>
 <div class="actions"><button type="submit" id="dialog-ok"></button><button type="button" id="dialog-cancel">Anuluj</button></div>
@@ -54,6 +59,11 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
   var last = '';
   var dialog = document.getElementById('dialog');
   var pendingAction = null;
+  var first = null;
+  var chips = {
+    fix: ['Skróć do jednej strony', 'Dodaj słowa kluczowe z ogłoszenia', 'Najbardziej pasujące doświadczenie na początek', 'Podkreśl umiejętności z wymagań', 'Usuń nieistotne doświadczenie', 'Popraw język i literówki'],
+    reject: ['Za daleko', 'Wymagania za wysokie', 'Nie interesuje mnie to stanowisko', 'Za niskie wynagrodzenie', 'Zła forma zatrudnienia']
+  };
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -90,12 +100,32 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
     ok.className = fix ? 'fix' : 'reject';
     var text = document.getElementById('dialog-text');
     text.value = ''; text.required = fix;
+    var box = document.getElementById('dialog-chips'); box.replaceChildren();
+    chips[type].forEach(function (c) {
+      var b = el('button', null, c); b.type = 'button';
+      b.addEventListener('click', function () {
+        var v = text.value.trim();
+        text.value = (v ? v + '\\n' : '') + (fix ? '- ' : '') + c;
+        text.focus();
+      });
+      box.appendChild(b);
+    });
     text.placeholder = fix ? 'Np. skróć podsumowanie, podkreśl doświadczenie w logistyce…' : 'Powód (opcjonalnie)';
     document.getElementById('dialog-error').textContent = '';
     pendingAction = { item: item, type: type };
     dialog.showModal(); text.focus();
   }
   document.getElementById('dialog-cancel').addEventListener('click', function () { dialog.close(); });
+  document.getElementById('dialog-text').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); document.getElementById('dialog-form').requestSubmit(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (dialog.open || !first || ev.metaKey || ev.ctrlKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    var k = ev.key.toLowerCase();
+    if (k === 'a') { ev.preventDefault(); send(first, 'accept').catch(function (e) { toast(e.message); }); }
+    if (k === 'p') { ev.preventDefault(); ask(first, 'fix'); }
+    if (k === 'n') { ev.preventDefault(); ask(first, 'reject'); }
+  });
   document.getElementById('dialog-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var text = document.getElementById('dialog-text').value.trim();
@@ -123,6 +153,12 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
     }
     c.appendChild(head);
     if (item.summary) c.appendChild(el('p', 'summary', item.summary));
+    if (v.changes && v.changes.length) {
+      c.appendChild(el('p', 'changes-title', 'Co zmieniono w CV' + (v.version > 1 ? ' (wersja ' + v.version + ')' : '')));
+      var ch = el('ul', 'changes');
+      v.changes.forEach(function (x) { ch.appendChild(el('li', null, x)); });
+      c.appendChild(ch);
+    }
     if (item.risks.length) {
       var ul = el('ul', 'risks');
       item.risks.forEach(function (r) { ul.appendChild(el('li', null, r)); });
@@ -155,12 +191,14 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
     return c;
   }
   function render(items) {
-    var pending = items.filter(function (i) { return !latest(i).decision; });
+    var pending = items.filter(function (i) { return !latest(i).decision; })
+      .sort(function (a, b) { return latest(a).createdAt.localeCompare(latest(b).createdAt); });
     var decided = items.filter(function (i) { return latest(i).decision; })
       .sort(function (a, b) { return latest(b).decision.decidedAt.localeCompare(latest(a).decision.decidedAt); })
       .slice(0, 30);
     document.getElementById('count').textContent = pending.length ? 'Do decyzji: ' + pending.length : 'Wszystko przejrzane';
     document.title = (pending.length ? '(' + pending.length + ') ' : '') + 'Przegląd CV';
+    first = pending[0] || null;
     var p = document.getElementById('pending'); p.replaceChildren();
     if (!pending.length) p.appendChild(el('div', 'card empty', 'Brak CV do przejrzenia. Strona odświeża się automatycznie.'));
     pending.forEach(function (i) { p.appendChild(card(i)); });
