@@ -1,0 +1,117 @@
+import http from 'node:http';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { ZodError } from 'zod';
+import { ReviewError, cvFile, decide, reviewItems, type ReviewBackend } from './store';
+import { reviewPage } from './page';
+
+const MAX_BODY = 16 * 1024;
+const APP = 'jobpilot-review';
+
+function send(
+  res: http.ServerResponse,
+  status: number,
+  body: string | object,
+  headers: Record<string, string> = {},
+) {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  res.writeHead(status, {
+    'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    ...headers,
+  });
+  res.end(text);
+}
+async function readJson(req: http.IncomingMessage): Promise<unknown> {
+  let size = 0;
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > MAX_BODY) throw new ReviewError('Za duże żądanie');
+    chunks.push(chunk as Buffer);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+const sameToken = (a: string, b: string) =>
+  a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** Local-only review server; callers must listen on 127.0.0.1. */
+export function createReviewServer(
+  backend: ReviewBackend,
+  token = randomBytes(24).toString('hex'),
+) {
+  const server = http.createServer(async (req, res) => {
+    try {
+      const port = (server.address() as { port: number } | null)?.port;
+      // Host check blocks DNS-rebinding pages from reading private CVs.
+      if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host ?? ''))
+        return send(res, 403, 'Niedozwolony host');
+      const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
+      if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { app: APP });
+      if (req.method === 'GET' && url.pathname === '/') {
+        const nonce = randomBytes(16).toString('base64');
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer',
+          'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        });
+        return res.end(reviewPage(nonce, token));
+      }
+      if (req.method === 'GET' && url.pathname === '/api/items')
+        return send(res, 200, { items: await reviewItems(backend) });
+      const cv = /^\/cv\/([^/]+)\/(\d+)$/.exec(url.pathname);
+      if (req.method === 'GET' && cv) {
+        let id = '';
+        try {
+          id = decodeURIComponent(cv[1]);
+        } catch {
+          return send(res, 404, 'Brak pliku');
+        }
+        const file = await cvFile(backend, id, Number(cv[2]));
+        if (!file) return send(res, 404, 'Brak pliku');
+        res.writeHead(200, {
+          'Content-Type': file.pdf
+            ? 'application/pdf'
+            : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'Content-Disposition': file.pdf
+            ? 'inline'
+            : `attachment; filename="${id}-v${cv[2]}.docx"`,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "frame-ancestors 'self'",
+        });
+        return res.end(file.bytes);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/decide') {
+        if (!sameToken(String(req.headers['x-review-token'] ?? ''), token))
+          return send(res, 403, { error: 'Nieprawidłowy token sesji — odśwież stronę' });
+        if (!req.headers['content-type']?.startsWith('application/json'))
+          return send(res, 415, { error: 'Wymagany JSON' });
+        return send(res, 200, { item: await decide(backend, await readJson(req)) });
+      }
+      return send(res, 404, 'Nie znaleziono');
+    } catch (e) {
+      const message =
+        e instanceof ZodError
+          ? e.issues[0]?.message
+          : e instanceof ReviewError || e instanceof SyntaxError
+            ? e.message
+            : null;
+      if (!res.headersSent)
+        send(res, message ? 400 : 500, { error: message ?? 'Błąd serwera przeglądu' });
+    }
+  });
+  return { server, token };
+}
+export async function isReviewServer(port: number) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(1000) });
+    return ((await r.json()) as { app?: string }).app === APP;
+  } catch {
+    return false;
+  }
+}

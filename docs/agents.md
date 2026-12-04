@@ -2,7 +2,7 @@
 
 ## Konfiguracja prywatna
 
-Przed uruchomieniem odczytaj z prywatnej konfiguracji adres Gmail kandydatki, adres arkusza, folder CV oraz sposób uwierzytelnienia do wspólnej rezerwacji. Obaj agenci korzystają z tego samego konta kandydatki. Przed logowaniem lub rejestracją sprawdź prywatny rejestr kont i aktywną sesję. Jeżeli portal obsługuje „Kontynuuj z Google”, wybierz zweryfikowane konto kandydatki. Zgody marketingowe oraz udostępnianie profilu są opcjonalne i powinny pozostać odznaczone. Akceptuj tylko obowiązkowy regulamin po spełnieniu wymagań narzędzia dotyczących potwierdzenia. Nie obchodź CAPTCHA ani zabezpieczeń. CV, hasła, prywatne adresy i identyfikatory arkusza przechowuj poza repozytorium.
+Przed uruchomieniem odczytaj z prywatnej konfiguracji adres Gmail kandydatki, adres arkusza i folder CV. Wspólne rezerwacje i przegląd CV działają przez `npm run review` (sekcja „Konfiguracja komputera”). Obaj agenci korzystają z tego samego konta kandydatki. Przed logowaniem lub rejestracją sprawdź prywatny rejestr kont i aktywną sesję. Jeżeli portal obsługuje „Kontynuuj z Google”, wybierz zweryfikowane konto kandydatki. Zgody marketingowe oraz udostępnianie profilu są opcjonalne i powinny pozostać odznaczone. Akceptuj tylko obowiązkowy regulamin po spełnieniu wymagań narzędzia dotyczących potwierdzenia. Nie obchodź CAPTCHA ani zabezpieczeń. CV, hasła, prywatne adresy i identyfikatory arkusza przechowuj poza repozytorium.
 
 ## Prywatne źródła profilu i kryteriów wyszukiwania
 
@@ -16,26 +16,33 @@ Obaj agenci widzą całą listę. Szukaj aktywnych ofert w Bydgoszczy, Wrocławi
 
 ## Aplikowanie
 
-1. Wybierz rekord po ID w arkuszu i wykonaj `reserve` **przed otwarciem ogłoszenia, szczegółową analizą i tworzeniem CV**. Gdy inny agent ma rezerwację lub API jest niedostępne, przejdź do następnej oferty. Wstępne wyszukiwanie i przegląd listy są wspólne.
-2. Otwórz zarezerwowane ogłoszenie i od razu zweryfikuj aktualność. Jeśli źródło potwierdza, że oferta wygasła lub została usunięta, od razu ustaw „Nieaktualna” w polach Status i Aktualność, wpisz datę i podstawę weryfikacji, zwolnij rezerwację i przejdź dalej. Gdy źródło jest niedostępne technicznie, odnotuj brak potwierdzenia i zwolnij rezerwację.
+Polecenia `npm run review -- …` są wspólne dla obu komputerów: rezerwacje, CV i decyzje kandydatki zapisują się w Supabase. Identyfikator agenta pochodzi z `REVIEW_AGENT`. Każde polecenie zwraca JSON; odmowa ma `"ok": false` i kod wyjścia różny od zera.
+
+1. Wybierz rekord po ID w arkuszu („Nowa”, „Do rozważenia” lub „Do poprawy”) i wykonaj `reserve <ID>` **przed otwarciem ogłoszenia, szczegółową analizą i tworzeniem CV**. Rezerwacja trwa 15 minut, a ponowne `reserve` ją odnawia. Odpowiedź `taken:<agent>` oznacza, że ofertą zajmuje się drugi agent; przejdź do następnej. Przy błędzie połączenia również przejdź dalej. Wstępne wyszukiwanie i przegląd listy są wspólne.
+2. Otwórz zarezerwowane ogłoszenie i od razu zweryfikuj aktualność. Jeśli źródło potwierdza, że oferta wygasła lub została usunięta, ustaw „Nieaktualna” w polach Status i Aktualność, wpisz datę i podstawę weryfikacji, wykonaj `release <ID>` i przejdź dalej. Gdy źródło jest niedostępne technicznie, odnotuj brak potwierdzenia i wykonaj `release`.
 3. Sprawdź historię aplikacji, oceń dopasowanie i przygotuj CV. W polu „Miejscowość zamieszkania” oraz w nagłówku CV wpisz potwierdzone przez kandydatkę miasto z prywatnej konfiguracji, również gdy oferta jest w innym mieście. Lokalizację stanowiska zachowaj zgodnie z ogłoszeniem. Pełny adres wpisz tylko wtedy, gdy jest wymagany i potwierdzony.
-4. Przy gotowym pakiecie wykonaj `prepare`, zapisz identyfikator rezerwacji prywatnie na potrzeby wznowienia i ustaw „Oczekuje na zatwierdzenie”. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`. Ustaw „Zatwierdzona” dopiero po akceptacji tej oferty i wersji CV.
-5. Wypełnij formularz i załącz zatwierdzone CV. Brakujące odpowiedzi potwierdź z kandydatką. Bezpośrednio przed wysyłką wykonaj `start`. Po potwierdzeniu portalu wykonaj `sent` i zapisz dokładną wersję CV oraz dowód wysyłki w prywatnym rejestrze. Przy niejasnym wyniku wykonaj `review` i sprawdź historię portalu lub pocztę przed ponowieniem.
+4. Przekaż CV do przeglądu (`add`, sekcja „Przegląd CV”) i ustaw „Oczekuje na zatwierdzenie”. Od tej chwili rezerwacja jest trwała do decyzji. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`.
+5. Po akceptacji kandydatki i aktualizacji arkusza wypełnij formularz i załącz dokładnie zatwierdzony plik. Brakujące odpowiedzi potwierdź z kandydatką. Bezpośrednio przed kliknięciem „Wyślij” wykonaj `start <ID>`; wysyłaj wyłącznie po `{"ok": true, "state": "sending"}`. `start` odmawia (`not-approved`, `sheet-not-updated`), jeśli ta wersja CV nie została zaakceptowana albo decyzja nie trafiła do arkusza. Po potwierdzeniu portalu wykonaj `sent <ID>` i zapisz wersję CV oraz dowód wysyłki w prywatnym rejestrze. Przy niejasnym wyniku lub braku odpowiedzi `start` wykonaj `unclear <ID>` i sprawdź historię portalu lub pocztę przed ponowieniem. Po rozpoczęciu wysyłki `release` nie działa — oferta pozostaje zablokowana.
 
-Mechanizm rezerwacji i prywatna konfiguracja wymagają wdrożenia przed włączeniem wysyłek z obu agentów.
+## Przegląd CV
 
-## Instalacja rezerwacji
+Kandydatka zatwierdza każde dopasowane CV na stronie `npm run review` (adres `http://127.0.0.1:4319`). Stronę można otworzyć na dowolnym z dwóch komputerów — obie pokazują te same CV od obu agentów. Strona działa tylko lokalnie, bez logowania i bez dostępu do arkusza; arkusz aktualizuje agent.
 
-W jednym projekcie Apps Script wklej `apps-script/Reservations.gs`, ustaw właściwość skryptu `SPREADSHEET_ID` i dodaj nagłówek `Rezerwacja wysyłki` w pustej kolumnie zakładki „Znalezione oferty”. Udostępnij obu agentom tę samą funkcję `updateReservation` przez uwierzytelnione wywołania Apps Script API. Użyj wdrożenia API executable i wspólnego standardowego projektu Google Cloud dla skryptu oraz klienta OAuth. Ogranicz dostęp do upoważnionego konta.
+1. Zapisz pakiet JSON poza repozytorium, np. w `.data/`:
+   `{"offerId":"<ID oferty z arkusza>","agent":"codex","company":"…","title":"…","location":"…","url":"https://…","summary":"dlaczego pasuje","risks":["braki"],"cv":"/ścieżka/do/CV.pdf"}`. CV w PDF (do 3 MB) ma podgląd na stronie, a DOCX można pobrać. `add` wymaga aktywnej rezerwacji tej oferty.
+2. Wykonaj `npm run review -- add <pakiet.json>`, a potem `npm run review` jako długotrwały proces w tle — uruchamia stronę i otwiera przeglądarkę; jeśli strona już działa, tylko ją otwiera. Kandydatka wybiera „Akceptuj”, „Popraw…” (opis poprawek jest wymagany) albo „Nie wysyłaj” (powód opcjonalny).
+3. Sprawdzaj `npm run review -- pending`. Każdy wpis zawiera `sheetStatus` do ustawienia w kolumnie Status:
+   - `Zatwierdzona` — po `ack` przejdź do kroku 5 „Aplikowanie”.
+   - `Do poprawy` — popraw CV według `comment`, wyłącznie na podstawie faktów z oryginalnego CV. Rezerwacja pozostaje Twoja. Po `ack` dodaj nową wersję tym samym `offerId` (`add`) i ustaw ponownie „Oczekuje na zatwierdzenie”.
+   - `Oferta odrzucona` — ustaw ten status, wpisz powód z `comment` (jeśli podany), wykonaj `ack` i `release`. Oferty nie można już zarezerwować.
+4. `npm run review -- ack <ID>` wykonuj dopiero po udanej aktualizacji arkusza. Do tego czasu strona pokazuje decyzję jako „czeka na agenta”, a nieudana aktualizacja wraca przy następnym `pending`.
 
-Wywołania przyjmują `{offerId, agent, token, action}`. Użyj identyfikatora `codex` lub `claude` i nowego UUID dla każdej próby. `reserve` działa dla ofert „Nowa”, „Do rozważenia” lub „Zatwierdzona” i przyznaje 15 minut na przygotowanie. Ponowne `reserve` tym samym tokenem odnawia czas, jeśli rezerwacja nadal jest dostępna. `prepare` zapisuje trwałą rezerwację właściciela na czas zatwierdzania. Do wznowienia użyj tego samego tokenu. `start` wymaga statusu „Zatwierdzona” i ważnej rezerwacji lub stanu `prepared`. Kliknij wyślij wyłącznie po jednoznacznym `{ok:true,state:"sending"}` z `start`. Zagubiona odpowiedź lub odmowa ze stanem `sending` oznacza wstrzymanie próby do weryfikacji. `release` jest dostępne przed rozpoczęciem wysyłki. Stany `sending`, `review` i `sent` zachowują blokadę po rozpoczęciu wysyłki. Kolumnę rezerwacji aktualizuje wyłącznie Apps Script.
+Każda oferta należy do agenta, który ją zarezerwował. Nowa wersja CV jest możliwa tylko po „Popraw…” i potwierdzeniu odbioru uwag.
 
-Po zmianie kodu opublikuj nową wersję istniejącego wdrożenia Apps Script i przetestuj rezerwację rekordu ze statusem „Nowa”, zanim agenci użyją procesu produkcyjnie.
+## Konfiguracja komputera
 
-## Pierwsze połączenie OAuth w Claude
+Na każdym z dwóch komputerów w pliku `.env` w katalogu repozytorium (poza Git) ustaw te same `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` i `WORKSPACE_ID` oraz własne `REVIEW_AGENT` (`codex` albo `claude`). Klucz service_role daje pełny dostęp do projektu — trzymaj go wyłącznie w `.env` i nie wklejaj do czatu ani logów.
 
-1. Otwórz repozytorium w Claude i przeczytaj tę instrukcję. Użyj tego samego konta Google kandydatki, klienta OAuth i wdrożenia Apps Script co Codex. Ustaw własny identyfikator agenta na `claude`. Aktywna sesja Gmaila nie zapewnia dostępu do Apps Script API.
-2. Odczytaj z prywatnej konfiguracji ścieżkę do pliku JSON klienta OAuth, adres wdrożenia zakończony `:run` i adres konta kandydatki. Pozostaw JSON klienta, tokeny i adres prywatnego arkusza poza repozytorium i logami.
-3. Na tym samym Macu uruchom lokalne logowanie OAuth z przekierowaniem `http://localhost:8765/oauth2callback`, zarejestrowanym w używanym kliencie. Użyj zakresów wymaganych przez projekt Apps Script. Przy obecnym kodzie potrzebny jest `https://www.googleapis.com/auth/spreadsheets`. Właściciel sesji wybiera w Google konto kandydatki i zatwierdza dostęp. Jeśli klient jest w trybie Testing, konto musi być na liście testerów.
-4. Przed wysyłką wykonaj uwierzytelniony `POST` pod prywatny adres `:run` z treścią `{"function":"sprawdzOficjalnyArkusz"}`. Oczekiwany wynik to `done: true` i odpowiedź bez pola `error`. `result: null` jest oczekiwane, bo test zapisuje potwierdzenie w dzienniku Apps Script.
-5. Przed uruchomieniem obu agentów przetestuj równoczesny `reserve` na uzgodnionym rekordzie testowym. Każdy agent używa własnego identyfikatora i UUID. Oczekuj dokładnie jednego `ok: true`; zwycięzca wykonuje `release` tym samym tokenem. Test kończy się bez wysłania CV.
+1. Jednorazowo zastosuj migracje z `supabase/migrations` w projekcie Supabase (`npx supabase link --project-ref <ref>` i `npx supabase db push` albo kolejno w SQL Editor).
+2. Na każdym komputerze wykonaj `npm ci`, `npm run review -- setup` i `npm run review -- selftest`. `setup` sprawdza połączenie, tabele i prywatny bucket, tworzy workspace i wskazuje brakujące wartości (bez wypisywania sekretów). `selftest` przechodzi pełny obieg (rezerwacja, CV w Storage, decyzja, wysyłka) i usuwa swój rekord.
+3. Przed pierwszym użyciem przetestuj rezerwację: na obu komputerach jednocześnie wykonaj `npm run review -- reserve TEST-1`. Dokładnie jeden agent powinien dostać `"ok": true`; zwycięzca wykonuje `release TEST-1`.

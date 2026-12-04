@@ -22,6 +22,8 @@ beforeAll(async () => {
   );
   await db.exec(await readFile('supabase/migrations/001_jobpilot.sql', 'utf8'));
   await db.exec(await readFile('supabase/migrations/20261011172953_harden_launch.sql', 'utf8'));
+  await db.exec(await readFile('supabase/migrations/20261204190000_query_indexes.sql', 'utf8'));
+  await db.exec(await readFile('supabase/migrations/20261204200000_agent_offers.sql', 'utf8'));
   await db.exec(
     `grant select on all tables in schema public to anon;grant all on all tables in schema public to service_role;insert into workspaces(id,name) values('${w}','Demo'),('${other}','Other');insert into auth.users values('${admin}'),('${member}'),('${outsider}');insert into workspace_members(workspace_id,user_id,role,approved) values('${w}','${admin}','admin',true),('${w}','${member}','member',true);insert into jobs(id,workspace_id,data) values('${job}','${w}','{"title":"private","source":"test","sourceJobId":"1","canonicalUrl":"https://example.invalid/1"}');insert into storage.objects(bucket_id,name) values('private-cvs','${w}/cv/original.docx');`,
   );
@@ -66,6 +68,39 @@ describe('migration on real PostgreSQL (PGlite); Auth/Storage schemas are emulat
       (await db.exec(`update workspace_settings set data='{}' where workspace_id='${w}'`))[0]
         .affectedRows,
     ).toBe(0);
+  });
+  it('agent offers: members read, only the service role writes, rev updates are conditional', async () => {
+    await identity('', 'service_role');
+    await db.query('insert into agent_offers(workspace_id,offer_id,rev,data) values($1,$2,1,$3)', [
+      w,
+      'PL-1',
+      '{}',
+    ]);
+    await expect(
+      db.query('insert into agent_offers(workspace_id,offer_id,rev,data) values($1,$2,1,$3)', [
+        w,
+        '../x',
+        '{}',
+      ]),
+    ).rejects.toThrow();
+    const stale = await db.query(
+      `update agent_offers set rev=2 where workspace_id=$1 and offer_id='PL-1' and rev=5`,
+      [w],
+    );
+    expect(stale.affectedRows).toBe(0);
+    await identity(member);
+    expect((await db.query('select * from agent_offers')).rows).toHaveLength(1);
+    await expect(
+      db.query('insert into agent_offers(workspace_id,offer_id,rev,data) values($1,$2,1,$3)', [
+        w,
+        'PL-2',
+        '{}',
+      ]),
+    ).rejects.toThrow();
+    await identity(outsider);
+    expect((await db.query('select * from agent_offers')).rows).toHaveLength(0);
+    await identity('', 'anon');
+    expect((await db.query('select * from agent_offers')).rows).toHaveLength(0);
   });
   it('cross-workspace foreign keys reject forged application links', async () => {
     await identity('', 'service_role');
