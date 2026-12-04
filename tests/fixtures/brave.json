@@ -1,0 +1,13 @@
+{
+  "query": { "original": "Office Assistant Thalwil 100%", "more_results_available": false },
+  "web": {
+    "results": [
+      {
+        "title": "Office Assistant — Fictional Demo Employer",
+        "url": "https://example.invalid/jobs/office-assistant",
+        "description": "English sufficient, 100%. Fictional recorded-style fixture; not a live vacancy.",
+        "extra_snippets": ["No inferred publication date."]
+      }
+    ]
+  }
+}

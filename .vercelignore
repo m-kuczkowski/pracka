@@ -1,0 +1,11 @@
+.env*
+.data/
+.git/
+.github/
+tests/
+test-results/
+playwright-report/
+coverage/
+docs/screenshots/
+*.tsbuildinfo
+supabase/.temp/

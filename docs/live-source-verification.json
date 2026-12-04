@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-10-11T16:19:33.185Z",
+  "provider": "greenhouse",
+  "board": "scandit",
+  "endpoint": "https://boards-api.greenhouse.io/v1/boards/scandit/jobs?content=true",
+  "count": 12,
+  "verification": "Live HTTP → normalize → evaluate → isolated local repository → duplicate suppression. Hosted Supabase UNVERIFIED; probe rows removed afterwards.",
+  "ingestedSwissJobs": [
+    {
+      "sourceJobId": "7552679",
+      "title": "Senior Machine Learning Engineer (Biometrics & Face Recognition)",
+      "location": "Zurich",
+      "url": "https://www.scandit.com/careers/job-description/?gh_jid=7552679",
+      "linkStatus": "UNVERIFIED",
+      "score": 2,
+      "recommendation": "SKIP",
+      "publishedAt": null,
+      "firstSeenAt": "2026-10-11T16:19:33.169Z",
+      "contentHash": "b01b660b29a49b6f94130ecd64d874d644a730aa52f39241fdc42cb6be0efef9"
+    }
+  ],
+  "runCounts": {
+    "id": "f3a23ee0-57a2-48c0-926f-d50702d04556",
+    "workspace_id": "6c15c320-ecdc-4042-9c81-fd7d8aee0653",
+    "created_at": "2026-10-11T16:19:33.148Z",
+    "updated_at": "2026-10-11T16:19:33.148Z",
+    "kind": "MANUAL",
+    "key": "live-probe",
+    "status": "RUNNING",
+    "discovered": 1,
+    "duplicates": 1,
+    "errors": [],
+    "completedAt": null
+  },
+  "sample": [
+    {
+      "id": "8236437",
+      "title": "Accounts Payable (A/P) Specialist (6-Month Fixed-Term Contract)",
+      "location": "Warsaw",
+      "url": "https://www.scandit.com/careers/job-description/?gh_jid=8236437"
+    },
+    {
+      "id": "8102808",
+      "title": "Business Development Representative - French Speaker",
+      "location": "London",
+      "url": "https://www.scandit.com/careers/job-description/?gh_jid=8102808"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "greenhouse": {
+    "jobs": [
+      {
+        "id": 123,
+        "title": "Packaging Assistant 100%",
+        "absolute_url": "https://boards.greenhouse.io/fictional/jobs/123",
+        "content": "<p>English sufficient. Light work. Switzerland.</p>",
+        "location": { "name": "Zürich" },
+        "updated_at": "2026-10-10T10:00:00Z"
+      }
+    ]
+  },
+  "lever": [
+    {
+      "id": "fictional-1",
+      "text": "Office Assistant",
+      "hostedUrl": "https://jobs.lever.co/fictional/1",
+      "applyUrl": "https://jobs.lever.co/fictional/1/apply",
+      "descriptionPlain": "100% English sufficient. Light work.",
+      "categories": { "location": "Thalwil" }
+    }
+  ],
+  "ashby": {
+    "jobs": [
+      {
+        "id": "fictional-1",
+        "title": "Graphic Assistant",
+        "location": "Zürich",
+        "descriptionPlain": "100% English sufficient. Light work.",
+        "jobUrl": "https://jobs.ashbyhq.com/fictional/1",
+        "applyUrl": "https://jobs.ashbyhq.com/fictional/1/application",
+        "publishedAt": "2026-10-10T10:00:00Z",
+        "isListed": true
+      }
+    ]
+  },
+  "smartrecruiters": {
+    "content": [
+      {
+        "id": "fictional-1",
+        "name": "Picking Assistant",
+        "ref": "https://api.smartrecruiters.com/v1/companies/Fictional/postings/fictional-1",
+        "location": { "city": "Horgen", "country": "ch" },
+        "releasedDate": "2026-10-10T10:00:00Z"
+      }
+    ],
+    "totalFound": 1
+  },
+  "smartDetail": {
+    "jobAd": {
+      "sections": {
+        "jobDescription": { "text": "100% English sufficient. Light small-item warehouse work." }
+      }
+    },
+    "applyUrl": "https://jobs.smartrecruiters.com/Fictional/fictional-1"
+  }
+}
