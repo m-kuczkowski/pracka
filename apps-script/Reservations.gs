@@ -7,7 +7,7 @@ function updateReservation(request) {
   if (typeof offerId !== 'string' || !offerId.trim() ||
       !['codex', 'claude'].includes(agent) ||
       typeof token !== 'string' || !/^[a-zA-Z0-9-]{20,80}$/.test(token) ||
-      !['reserve', 'start', 'sent', 'review', 'release'].includes(action)) {
+      !['reserve', 'prepare', 'start', 'sent', 'review', 'release'].includes(action)) {
     throw new Error('Invalid reservation request');
   }
 
@@ -36,15 +36,17 @@ function updateReservation(request) {
     const reservation = current ? JSON.parse(current) : null;
     const sameOwner = reservation?.agent === agent && reservation?.token === token;
     const now = Date.now();
+    const status = rows[row - 1][statusColumn];
+    const activeReservation = reservation?.state === 'reserved' && reservation.expiresAt > now;
 
     if (action === 'reserve') {
-      if (rows[row - 1][statusColumn] !== 'Zatwierdzona') {
-        return { ok: false, reason: 'not-approved' };
+      if (sameOwner && reservation.state === 'prepared') {
+        return { ok: true, state: 'prepared' };
       }
-      if (sameOwner && reservation.state === 'reserved' && reservation.expiresAt > now) {
-        return { ok: true, state: 'reserved' };
+      if (!['Nowa', 'Do rozważenia', 'Zatwierdzona'].includes(status)) {
+        return { ok: false, reason: 'not-eligible' };
       }
-      if (reservation && (reservation.state !== 'reserved' || reservation.expiresAt > now)) {
+      if (reservation && (reservation.state !== 'reserved' || (activeReservation && !sameOwner))) {
         return { ok: false, reason: reservation.state };
       }
       cell.setValue(JSON.stringify({ agent, token, state: 'reserved', updatedAt: now,
@@ -55,13 +57,17 @@ function updateReservation(request) {
 
     if (!sameOwner) return { ok: false, reason: 'not-owner' };
     let next;
-    if (action === 'start' && reservation.state === 'reserved' &&
-        reservation.expiresAt > now && rows[row - 1][statusColumn] === 'Zatwierdzona') {
+    if (action === 'prepare' && (activeReservation || reservation.state === 'prepared') &&
+        ['Nowa', 'Do rozważenia', 'Oczekuje na zatwierdzenie', 'Zatwierdzona'].includes(status)) {
+      next = 'prepared';
+    }
+    if (action === 'start' && (activeReservation || reservation.state === 'prepared') &&
+        status === 'Zatwierdzona') {
       next = 'sending';
     }
     if (action === 'sent' && ['sending', 'review', 'sent'].includes(reservation.state)) next = 'sent';
     if (action === 'review' && ['sending', 'review'].includes(reservation.state)) next = 'review';
-    if (action === 'release' && reservation.state === 'reserved') next = 'released';
+    if (action === 'release' && ['reserved', 'prepared'].includes(reservation.state)) next = 'released';
     if (!next) return { ok: false, reason: reservation.state };
 
     if (next === 'released') cell.clearContent();

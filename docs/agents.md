@@ -16,10 +16,11 @@ Obaj agenci widzą całą listę. Szukaj aktywnych ofert w Bydgoszczy, Wrocławi
 
 ## Aplikowanie
 
-1. Zweryfikuj, czy oferta nadal jest aktywna i czy zatwierdzenie obejmuje tę ofertę i wersję CV. Sprawdź historię aplikacji.
-2. Przed otwarciem formularza pobierz rezerwację we wspólnym mechanizmie. Musi on w jednej sekcji blokowanej sprawdzić stan po trwałym ID oferty i zapisać w arkuszu agenta, czas oraz identyfikator rezerwacji. Ponowny odczyt po zwykłej ręcznej edycji komórki nie zastępuje tej operacji. Jeśli mechanizm jest niedostępny, zatrzymaj wysyłkę.
-3. Wypełnij formularz w narzędziu obsługi przeglądarki i załącz zatwierdzone CV. Gdy brakuje odpowiedzi, poproś kandydatkę o informację. Przed kliknięciem wyślij odnotuj rozpoczęcie wysyłki w mechanizmie rezerwacji.
-4. Po potwierdzeniu portalu zapisz status „Wysłano”, dokładną wersję CV i potwierdzenie w prywatnym rejestrze. Gdy wynik jest nieznany, użyj statusu „Do weryfikacji” i sprawdź historię portalu lub pocztę przed ponowieniem. Rezerwacja po rozpoczęciu wysyłki nie może automatycznie zwolnić oferty do kolejnej próby.
+1. Wybierz rekord po ID w arkuszu i wykonaj `reserve` **przed otwarciem ogłoszenia, szczegółową analizą i tworzeniem CV**. Gdy inny agent ma rezerwację lub API jest niedostępne, przejdź do następnej oferty. Wstępne wyszukiwanie i przegląd listy są wspólne.
+2. Otwórz zarezerwowane ogłoszenie i od razu zweryfikuj aktualność. Jeśli źródło potwierdza, że oferta wygasła lub została usunięta, od razu ustaw „Nieaktualna” w polach Status i Aktualność, wpisz datę i podstawę weryfikacji, zwolnij rezerwację i przejdź dalej. Gdy źródło jest niedostępne technicznie, odnotuj brak potwierdzenia i zwolnij rezerwację.
+3. Sprawdź historię aplikacji, oceń dopasowanie i przygotuj CV. W polu „Miejscowość zamieszkania” oraz w nagłówku CV wpisz potwierdzone przez kandydatkę miasto z prywatnej konfiguracji, również gdy oferta jest w innym mieście. Lokalizację stanowiska zachowaj zgodnie z ogłoszeniem. Pełny adres wpisz tylko wtedy, gdy jest wymagany i potwierdzony.
+4. Przy gotowym pakiecie wykonaj `prepare`, zapisz identyfikator rezerwacji prywatnie na potrzeby wznowienia i ustaw „Oczekuje na zatwierdzenie”. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`. Ustaw „Zatwierdzona” dopiero po akceptacji tej oferty i wersji CV.
+5. Wypełnij formularz i załącz zatwierdzone CV. Brakujące odpowiedzi potwierdź z kandydatką. Bezpośrednio przed wysyłką wykonaj `start`. Po potwierdzeniu portalu wykonaj `sent` i zapisz dokładną wersję CV oraz dowód wysyłki w prywatnym rejestrze. Przy niejasnym wyniku wykonaj `review` i sprawdź historię portalu lub pocztę przed ponowieniem.
 
 Mechanizm rezerwacji i prywatna konfiguracja wymagają wdrożenia przed włączeniem wysyłek z obu agentów.
 
@@ -27,7 +28,9 @@ Mechanizm rezerwacji i prywatna konfiguracja wymagają wdrożenia przed włącze
 
 W jednym projekcie Apps Script wklej `apps-script/Reservations.gs`, ustaw właściwość skryptu `SPREADSHEET_ID` i dodaj nagłówek `Rezerwacja wysyłki` w pustej kolumnie zakładki „Znalezione oferty”. Udostępnij obu agentom tę samą funkcję `updateReservation` przez uwierzytelnione wywołania Apps Script API. Użyj wdrożenia API executable i wspólnego standardowego projektu Google Cloud dla skryptu oraz klienta OAuth. Ogranicz dostęp do upoważnionego konta.
 
-Wywołania przyjmują `{offerId, agent, token, action}`. Użyj `codex` lub `claude` i nowego lokalnie wygenerowanego UUID dla każdej próby. Zachowaj token do rozliczenia tej próby. Kolejność to `reserve`, `start` bezpośrednio przed wysyłką, następnie `sent` po potwierdzeniu lub `review` przy niepewnym wyniku. Kliknij wyślij wyłącznie po jednoznacznej odpowiedzi `{ok:true,state:"sending"}` z operacji `start`. Jeśli odpowiedź zginie lub wywołanie zwróci już stan `sending`, wstrzymaj próbę i sprawdź historię. Użyj `release` tylko przed `start`. Rezerwacja przed rozpoczęciem wygasa po 15 minutach. Stan `sending`, `review` lub `sent` blokuje następne rezerwacje bezterminowo. Rozlicz wynik osobno w rejestrze „Aplikacje”. Żaden agent ani Dot nie powinien edytować kolumny rezerwacji bezpośrednio.
+Wywołania przyjmują `{offerId, agent, token, action}`. Użyj identyfikatora `codex` lub `claude` i nowego UUID dla każdej próby. `reserve` działa dla ofert „Nowa”, „Do rozważenia” lub „Zatwierdzona” i przyznaje 15 minut na przygotowanie. Ponowne `reserve` tym samym tokenem odnawia czas, jeśli rezerwacja nadal jest dostępna. `prepare` zapisuje trwałą rezerwację właściciela na czas zatwierdzania. Do wznowienia użyj tego samego tokenu. `start` wymaga statusu „Zatwierdzona” i ważnej rezerwacji lub stanu `prepared`. Kliknij wyślij wyłącznie po jednoznacznym `{ok:true,state:"sending"}` z `start`. Zagubiona odpowiedź lub odmowa ze stanem `sending` oznacza wstrzymanie próby do weryfikacji. `release` jest dostępne przed rozpoczęciem wysyłki. Stany `sending`, `review` i `sent` zachowują blokadę po rozpoczęciu wysyłki. Kolumnę rezerwacji aktualizuje wyłącznie Apps Script.
+
+Po zmianie kodu opublikuj nową wersję istniejącego wdrożenia Apps Script i przetestuj rezerwację rekordu ze statusem „Nowa”, zanim agenci użyją procesu produkcyjnie.
 
 ## Pierwsze połączenie OAuth w Claude
 
