@@ -31,6 +31,59 @@ export function emptyState(): State {
 }
 const root = path.join(process.cwd(), '.data');
 const dbPath = path.join(root, 'demo.json');
+// Supabase caps responses at `max_rows` (1000 by default); larger reads are paged.
+const PAGE_SIZE = 1000;
+// Large IN lists are split to keep PostgREST query strings short.
+const IN_CHUNK = 50;
+const columns = 'id,workspace_id,created_at,updated_at,data';
+const rowColumns = new Set(['id', 'workspace_id', 'created_at', 'updated_at']);
+const generatedColumns: Partial<Record<keyof Tables, Record<string, string>>> = {
+  job_applications: { jobId: 'job_id', cvId: 'cv_id' },
+  job_feedback: { jobId: 'job_id' },
+  job_revisions: { jobId: 'job_id' },
+  job_evaluation_passes: { jobId: 'job_id' },
+  raw_job_observations: { jobId: 'job_id' },
+  cv_versions: { jobId: 'job_id' },
+  processing_tasks: { runId: 'run_id' },
+  daily_reports: { runId: 'run_id' },
+};
+type Scalar = string | number | boolean;
+export type Where = Record<string, Scalar | readonly string[] | { gte: string }>;
+function column(table: keyof Tables, field: string) {
+  if (rowColumns.has(field)) return field;
+  return generatedColumns[table]?.[field] ?? `data->>${field}`;
+}
+function matches(value: object, where: Where) {
+  return Object.entries(where).every(([field, condition]) => {
+    const raw = (value as Record<string, unknown>)[field];
+    const actual = raw === null || raw === undefined ? null : String(raw);
+    if (actual === null) return false;
+    if (Array.isArray(condition)) return condition.includes(actual);
+    if (typeof condition === 'object') return actual >= (condition as { gte: string }).gte;
+    return actual === String(condition);
+  });
+}
+type DbRow = {
+  id: string;
+  workspace_id: string;
+  created_at: string;
+  updated_at: string;
+  data: object;
+};
+function fromDb<T>(r: DbRow): T {
+  return {
+    ...r.data,
+    id: r.id,
+    workspace_id: r.workspace_id,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  } as T;
+}
+async function readState(): Promise<State> {
+  // Writers replace the file with an atomic rename, so lock-free reads see a committed state.
+  const text = await fs.readFile(dbPath, 'utf8').catch(() => null);
+  return text ? ({ ...emptyState(), ...JSON.parse(text) } as State) : emptyState();
+}
 export async function localTransaction<T>(fn: (state: State) => T | Promise<T>): Promise<T> {
   await fs.mkdir(root, { recursive: true, mode: 0o700 });
   const lock = path.join(root, 'lock');
@@ -49,8 +102,7 @@ export async function localTransaction<T>(fn: (state: State) => T | Promise<T>):
   }
   if (!acquired) throw new Error('Magazyn DEMO jest zajęty');
   try {
-    const text = await fs.readFile(dbPath, 'utf8').catch(() => null);
-    const state = text ? ({ ...emptyState(), ...JSON.parse(text) } as State) : emptyState();
+    const state = await readState();
     const result = await fn(state);
     const tmp = dbPath + '.' + randomUUID();
     await fs.writeFile(tmp, JSON.stringify(state), { mode: 0o600 });
@@ -72,43 +124,76 @@ export class Repository {
     if (!db && !demoMode()) throw new Error('Magazyn lokalny wyłączony poza DEMO');
   }
   async list<K extends keyof Tables>(table: K): Promise<Tables[K][]> {
-    if (!this.db)
-      return localTransaction((s) => s[table].filter((r) => r.workspace_id === this.workspaceId));
-    const { data, error } = await this.db
+    return this.find(table, {});
+  }
+  /** Rows matching all conditions; filtering runs in SQL (JSONB fields or generated columns). */
+  async find<K extends keyof Tables>(table: K, where: Where): Promise<Tables[K][]> {
+    if (!this.db) {
+      const state = await readState();
+      return state[table].filter((r) => r.workspace_id === this.workspaceId && matches(r, where));
+    }
+    const lists = Object.entries(where).filter(([, c]) => Array.isArray(c));
+    if (lists.length === 1 && (lists[0][1] as readonly string[]).length > IN_CHUNK) {
+      const [field, values] = lists[0] as [string, readonly string[]];
+      const seen = new Map<string, Tables[K]>();
+      for (let i = 0; i < values.length; i += IN_CHUNK)
+        for (const r of await this.find(table, {
+          ...where,
+          [field]: values.slice(i, i + IN_CHUNK),
+        }))
+          seen.set(r.id, r);
+      return [...seen.values()];
+    }
+    if (lists.some(([, c]) => !(c as readonly string[]).length)) return [];
+    const out: Tables[K][] = [];
+    for (let from = 0; ; from += PAGE_SIZE) {
+      let query = this.db.from(table).select(columns).eq('workspace_id', this.workspaceId);
+      for (const [field, condition] of Object.entries(where)) {
+        const col = column(table, field);
+        if (Array.isArray(condition)) query = query.in(col, condition as string[]);
+        else if (typeof condition === 'object')
+          query = query.gte(col, (condition as { gte: string }).gte);
+        else query = query.eq(col, String(condition));
+      }
+      const { data, error } = await query.order('id').range(from, from + PAGE_SIZE - 1);
+      if (error) throw new Error('Błąd bazy: ' + error.code);
+      const rows = (data ?? []) as DbRow[];
+      out.push(...rows.map((r) => fromDb<Tables[K]>(r)));
+      if (rows.length < PAGE_SIZE) return out;
+    }
+  }
+  async count<K extends keyof Tables>(table: K, where: Where): Promise<number> {
+    if (!this.db) return (await this.find(table, where)).length;
+    let query = this.db
       .from(table)
-      .select('id,workspace_id,created_at,updated_at,data')
-      .eq('workspace_id', this.workspaceId)
-      .limit(10000);
+      .select('id', { count: 'exact', head: true })
+      .eq('workspace_id', this.workspaceId);
+    for (const [field, condition] of Object.entries(where)) {
+      const col = column(table, field);
+      if (Array.isArray(condition)) query = query.in(col, condition as string[]);
+      else if (typeof condition === 'object')
+        query = query.gte(col, (condition as { gte: string }).gte);
+      else query = query.eq(col, String(condition));
+    }
+    const { count, error } = await query;
     if (error) throw new Error('Błąd bazy: ' + error.code);
-    return (data ?? []).map((r) => ({
-      ...r.data,
-      id: r.id,
-      workspace_id: r.workspace_id,
-      created_at: r.created_at,
-      updated_at: r.updated_at,
-    }));
+    return count ?? 0;
   }
   async get<K extends keyof Tables>(table: K, id: string): Promise<Tables[K] | null> {
     if (!this.db)
-      return localTransaction(
-        (s) => s[table].find((r) => r.id === id && r.workspace_id === this.workspaceId) ?? null,
+      return (
+        (await readState())[table].find(
+          (r) => r.id === id && r.workspace_id === this.workspaceId,
+        ) ?? null
       );
     const { data, error } = await this.db
       .from(table)
-      .select('*')
+      .select(columns)
       .eq('workspace_id', this.workspaceId)
       .eq('id', id)
       .maybeSingle();
     if (error) throw new Error('Błąd bazy: ' + error.code);
-    return data
-      ? {
-          ...data.data,
-          id: data.id,
-          workspace_id: data.workspace_id,
-          created_at: data.created_at,
-          updated_at: data.updated_at,
-        }
-      : null;
+    return data ? fromDb<Tables[K]>(data as DbRow) : null;
   }
   async save<K extends keyof Tables>(table: K, value: Tables[K]): Promise<Tables[K]> {
     if (value.workspace_id !== this.workspaceId) throw new Error('Niezgodność workspace');

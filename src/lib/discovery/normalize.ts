@@ -163,13 +163,50 @@ export function normalize(
     demo: false,
   };
 }
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const sourceKey = (j: Job) => JSON.stringify([j.source, j.sourceJobId]);
+const contentKey = (j: Job) =>
+  JSON.stringify([norm(j.company), norm(j.title), norm(j.location), j.contentHash]);
+/** Hash lookup equivalent to scanning with `duplicate()` and taking the first match. */
+export class DuplicateIndex {
+  private order = new Map<string, number>();
+  private jobs: Job[] = [];
+  private keys = [
+    new Map<string, string[]>(),
+    new Map<string, string[]>(),
+    new Map<string, string[]>(),
+  ];
+  constructor(jobs: Job[] = []) {
+    for (const j of jobs) this.add(j);
+  }
+  add(job: Job) {
+    const known = this.order.get(job.id);
+    if (known !== undefined) {
+      this.jobs[known] = job;
+    } else {
+      this.order.set(job.id, this.jobs.length);
+      this.jobs.push(job);
+    }
+    [sourceKey(job), job.canonicalUrl, contentKey(job)].forEach((k, i) => {
+      const ids = this.keys[i].get(k);
+      if (!ids) this.keys[i].set(k, [job.id]);
+      else if (!ids.includes(job.id)) ids.push(job.id);
+    });
+  }
+  find(job: Job): Job | undefined {
+    const hits = [sourceKey(job), job.canonicalUrl, contentKey(job)]
+      .flatMap((k, i) => this.keys[i].get(k) ?? [])
+      .map((id) => this.order.get(id)!)
+      .filter((i) => duplicate(this.jobs[i], job));
+    return hits.length ? this.jobs[Math.min(...hits)] : undefined;
+  }
+}
 export function duplicate(a: Job, b: Job) {
   if (
     (a.source === b.source && a.sourceJobId === b.sourceJobId) ||
     a.canonicalUrl === b.canonicalUrl
   )
     return true;
-  const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   return (
     norm(a.company) === norm(b.company) &&
     norm(a.title) === norm(b.title) &&

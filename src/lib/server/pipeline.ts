@@ -5,7 +5,7 @@ import { Repository, row, localTransaction } from './repository';
 import { getSettings } from './seed';
 import { demoMode, required } from './config';
 import {
-  duplicate,
+  DuplicateIndex,
   normalize,
   evaluate,
   feedbackRanking,
@@ -142,17 +142,32 @@ async function initializeTasks(repo: Repository, run: Run) {
   }
   await addTask(repo, run.id, 'REPORT', {}, 'report');
 }
+export async function duplicateCandidates(repo: Repository, jobs: Job[]) {
+  if (!jobs.length) return new DuplicateIndex();
+  const source = jobs[0].source;
+  const lists = await Promise.all([
+    repo.find('jobs', { source, sourceJobId: [...new Set(jobs.map((j) => j.sourceJobId))] }),
+    repo.find('jobs', { canonicalUrl: [...new Set(jobs.map((j) => j.canonicalUrl))] }),
+    repo.find('jobs', { contentHash: [...new Set(jobs.map((j) => j.contentHash))] }),
+  ]);
+  const unique = new Map(lists.flat().map((j) => [j.id, j]));
+  return new DuplicateIndex(
+    [...unique.values()].sort(
+      (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
+    ),
+  );
+}
+/** Stores a job or updates its earlier copy. Callers add the returned counts to the run. */
 export async function ingest(
   repo: Repository,
   job: Job,
   sourceId: string,
   run: Run,
-  cache?: Job[],
-) {
-  const jobs = cache ?? (await repo.list('jobs'));
-  const prior = jobs.find((j) => duplicate(j, job));
+  index?: DuplicateIndex,
+): Promise<{ discovered: number; duplicates: number }> {
+  index ??= await duplicateCandidates(repo, [job]);
+  const prior = index.find(job);
   if (prior) {
-    await repo.incrementRun(run.id, 0, 1);
     if (prior.contentHash !== job.contentHash) {
       await repo.save('job_revisions', {
         ...row(repo.workspaceId),
@@ -181,7 +196,6 @@ export async function ingest(
     }
   } else {
     await repo.save('jobs', job);
-    await repo.incrementRun(run.id, 1, 0);
     await addTask(repo, run.id, 'JOB', { jobId: job.id }, job.id + job.contentHash);
   }
   await repo.save('raw_job_observations', {
@@ -191,11 +205,8 @@ export async function ingest(
     jobId: prior?.id ?? job.id,
     hash: job.contentHash,
   });
-  if (cache) {
-    const i = cache.findIndex((j) => j.id === job.id);
-    if (i < 0) cache.push(job);
-    else if (prior?.contentHash !== job.contentHash) cache[i] = job;
-  }
+  if (!prior || prior.contentHash !== job.contentHash) index.add(job);
+  return prior ? { discovered: 0, duplicates: 1 } : { discovered: 1, duplicates: 0 };
 }
 async function sourceTask(repo: Repository, task: Task, run: Run, settings: Settings) {
   if (task.payload.demo) {
@@ -280,11 +291,17 @@ async function sourceTask(repo: Repository, task: Task, run: Run, settings: Sett
     } else {
       const page = await listATSPage(source, Number(task.payload.cursor ?? 0));
       source.jobsFound = (task.payload.cursor ? source.jobsFound : 0) + page.jobs.length;
-      const cachedJobs = await repo.list('jobs');
-      for (const data of page.jobs) {
-        const job = normalize(data, repo.workspaceId, source.name);
-        if (job.country === 'CH') await ingest(repo, job, source.id, run, cachedJobs);
+      const jobs = page.jobs
+        .map((data) => normalize(data, repo.workspaceId, source.name))
+        .filter((job) => job.country === 'CH');
+      const index = await duplicateCandidates(repo, jobs);
+      const totals = { discovered: 0, duplicates: 0 };
+      for (const job of jobs) {
+        const r = await ingest(repo, job, source.id, run, index);
+        totals.discovered += r.discovered;
+        totals.duplicates += r.duplicates;
       }
+      if (jobs.length) await repo.incrementRun(run.id, totals.discovered, totals.duplicates);
       if (page.next !== null && page.next < 10000)
         await addTask(
           repo,
@@ -296,8 +313,8 @@ async function sourceTask(repo: Repository, task: Task, run: Run, settings: Sett
       else if (page.next !== null)
         throw new Error('Limit 10000 ofert źródła; przegląd pokrycia wymagany');
       if (page.next === null) {
-        for (const job of (await repo.list('jobs')).filter(
-          (j) => j.source === source.name && j.lastSeenAt < run.created_at,
+        for (const job of (await repo.find('jobs', { source: source.name })).filter(
+          (j) => j.lastSeenAt < run.created_at,
         )) {
           await repo.save('jobs', { ...job, active: 'UNKNOWN', freshness: 'UNKNOWN_STATUS' });
           await addTask(repo, run.id, 'JOB', { jobId: job.id }, 'recheck:' + job.id + utcDay());
@@ -396,7 +413,7 @@ async function jobTaskLocked(repo: Repository, task: Task, settings: Settings) {
   let job = await repo.get('jobs', task.payload.jobId);
   if (!job) return;
   if (!job.demo) {
-    const source = (await repo.list('job_sources')).find((s) => s.name === job!.source);
+    const source = (await repo.find('job_sources', { name: job.source }))[0];
     if (source && ['greenhouse', 'smartrecruiters'].includes(source.provider)) {
       const details = await hydrateJob(source, job.sourceJobId);
       if (details) {
@@ -443,7 +460,7 @@ async function jobTaskLocked(repo: Repository, task: Task, settings: Settings) {
       job.commute.origin !== settings.origin ||
       Date.parse(job.commute.checkedAt) < Date.now() - 86400000)
   ) {
-    const cached = (await repo.list('jobs')).find(
+    const cached = (await repo.find('jobs', { location: job.location })).find(
       (j) =>
         j.location === job!.location &&
         j.commute?.origin === settings.origin &&
@@ -471,7 +488,10 @@ async function jobTaskLocked(repo: Repository, task: Task, settings: Settings) {
     job.confidence = Math.min(job.confidence, 60);
   }
   if (!job.demo && aiEnabled) {
-    const existing = await repo.list('job_evaluation_passes');
+    const existing = await repo.find('job_evaluation_passes', {
+      jobId: job.id,
+      hash: job.contentHash,
+    });
     let first = existing.find(
       (p) => p.jobId === job!.id && p.hash === job!.contentHash && p.pass === 1,
     );
@@ -560,9 +580,9 @@ async function jobTaskLocked(repo: Repository, task: Task, settings: Settings) {
       }
     }
   }
-  const feedback = (await repo.list('job_feedback'))
-    .filter((f) => f.jobId === job!.id)
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const feedback = (await repo.find('job_feedback', { jobId: job.id })).sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  )[0];
   if (feedback) job = feedbackRanking(job, feedback.reason);
   await repo.save('jobs', job);
   if (
@@ -620,8 +640,8 @@ export function buildReport(jobs: Job[], date: string) {
   );
 }
 async function reportTask(repo: Repository, task: Task, run: Run) {
-  const other = (await repo.list('processing_tasks')).filter(
-    (t) => t.runId === run.id && t.id !== task.id,
+  const other = (await repo.find('processing_tasks', { runId: run.id })).filter(
+    (t) => t.id !== task.id,
   );
   if (other.some((t) => t.status === 'PENDING' || t.status === 'RUNNING')) {
     task.status = 'PENDING';
@@ -629,8 +649,12 @@ async function reportTask(repo: Repository, task: Task, run: Run) {
     task.availableAt = new Date(Date.now() + 1000).toISOString();
     return;
   }
-  const reported = new Set((await repo.list('daily_reports')).flatMap((r) => r.jobIds));
-  const jobs = (await repo.list('jobs')).filter(
+  // Jobs first seen in the last 24 h can only appear in reports created since then.
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const reported = new Set(
+    (await repo.find('daily_reports', { created_at: { gte: since } })).flatMap((r) => r.jobIds),
+  );
+  const jobs = (await repo.find('jobs', { firstSeenAt: { gte: since } })).filter(
     (j) =>
       !reported.has(j.id) &&
       j.active !== 'EXPIRED' &&
@@ -662,7 +686,7 @@ export function safeError(error: unknown) {
     : 'Błąd przetwarzania';
 }
 export async function work(repo: Repository, maxTasks = 4) {
-  for (const run of (await repo.list('search_runs')).filter((r) => r.status === 'QUEUED')) {
+  for (const run of await repo.find('search_runs', { status: 'QUEUED' })) {
     await initializeTasks(repo, run);
     await repo.save('search_runs', { ...run, status: 'RUNNING' });
   }
@@ -689,7 +713,10 @@ export async function work(repo: Repository, maxTasks = 4) {
         if (!raw)
           throw new Error('Niepotwierdzona pełna treść JobPosting lub brak pozwolenia na pobranie');
         const job = normalize(raw, repo.workspaceId, source.name);
-        if (job.country === 'CH') await ingest(repo, job, source.id, run);
+        if (job.country === 'CH') {
+          const r = await ingest(repo, job, source.id, run);
+          await repo.incrementRun(run.id, r.discovered, r.duplicates);
+        }
       }
       if (task.kind === 'JOB') await jobTask(repo, task, settings);
       if (task.kind === 'CV') {
@@ -715,8 +742,6 @@ export async function work(repo: Repository, maxTasks = 4) {
   }
   return {
     processed,
-    pending: (await repo.list('processing_tasks')).filter(
-      (t) => t.status === 'PENDING' || t.status === 'RUNNING',
-    ).length,
+    pending: await repo.count('processing_tasks', { status: ['PENDING', 'RUNNING'] }),
   };
 }

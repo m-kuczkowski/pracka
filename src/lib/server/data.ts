@@ -10,6 +10,11 @@ export async function loadData() {
   return snapshot(repo, member.role);
 }
 export async function snapshot(repo: Repository, role: 'admin' | 'member') {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+  // The UI shows this month's costs and a seven-day chart; older history stays in the database.
+  const usageSince = [today.slice(0, 7) + '-01T00:00:00.000Z', weekAgo].sort()[0];
   const [
     jobs,
     cvs,
@@ -22,7 +27,8 @@ export async function snapshot(repo: Repository, role: 'admin' | 'member') {
     budgets,
     feedback,
     settings,
-    tasks,
+    activeTasks,
+    failedTasks,
     passes,
     discoveries,
   ] = await Promise.all([
@@ -33,16 +39,18 @@ export async function snapshot(repo: Repository, role: 'admin' | 'member') {
     repo.list('job_sources'),
     repo.list('search_runs'),
     repo.list('daily_reports'),
-    repo.list('usage_events'),
-    repo.list('token_budget_ledger'),
+    repo.find('usage_events', { created_at: { gte: usageSince } }),
+    repo.find('token_budget_ledger', { day: today }),
     repo.list('job_feedback'),
     getSettings(repo),
-    repo.list('processing_tasks'),
+    repo.find('processing_tasks', { status: ['PENDING', 'RUNNING'] }),
+    repo.find('processing_tasks', { status: 'FAILED', created_at: { gte: weekAgo } }),
     repo.list('job_evaluation_passes'),
     repo.list('source_discoveries'),
   ]);
+  const tasks = [...activeTasks, ...failedTasks];
   return {
-    now: new Date().toISOString(),
+    now: now.toISOString(),
     jobs,
     cvs,
     facts,

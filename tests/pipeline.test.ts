@@ -315,3 +315,55 @@ it('new board hints use recognized public URL hosts, require later verification'
   expect(() => boardHint('javascript:alert(1)')).toThrow();
   expect(coverageQueries()).toHaveLength(4);
 });
+
+it('find and count filter rows by JSON fields, lists and lower bounds', async () => {
+  const jobs = await repo.list('jobs');
+  const [first, second] = jobs;
+  expect((await repo.find('jobs', { canonicalUrl: first.canonicalUrl })).map((j) => j.id)).toEqual([
+    first.id,
+  ]);
+  expect(
+    (await repo.find('jobs', { id: [first.id, second.id, randomUUID()] })).map((j) => j.id).sort(),
+  ).toEqual([first.id, second.id].sort());
+  expect(await repo.find('jobs', { id: [] })).toEqual([]);
+  expect(await repo.count('jobs', { firstSeenAt: { gte: '1970-01-01T00:00:00.000Z' } })).toBe(
+    jobs.length,
+  );
+  expect(await repo.count('jobs', { firstSeenAt: { gte: '9999-01-01T00:00:00.000Z' } })).toBe(0);
+  expect(await new Repository(randomUUID(), null).find('jobs', {})).toEqual([]);
+});
+
+it('Supabase reads page past max_rows and split long IN lists', async () => {
+  const rows = Array.from({ length: 2500 }, (_, i) => ({
+    id: String(i).padStart(5, '0'),
+    workspace_id: ws,
+    created_at: 'c',
+    updated_at: 'u',
+    data: { title: 't' + i },
+  }));
+  const calls: { in?: number; range: [number, number] }[] = [];
+  const query = (state: { inValues?: string[] } = {}) => {
+    const q = {
+      select: () => q,
+      eq: () => q,
+      in: (_: string, values: string[]) => query({ inValues: values }),
+      order: () => q,
+      range: async (from: number, to: number) => {
+        calls.push({ in: state.inValues?.length, range: [from, to] });
+        const pool = state.inValues ? rows.filter((r) => state.inValues!.includes(r.id)) : rows;
+        return { data: pool.slice(from, Math.min(to + 1, from + 1000)), error: null };
+      },
+    };
+    return q;
+  };
+  const db = { from: () => query() } as unknown as ConstructorParameters<typeof Repository>[1];
+  const remote = new Repository(ws, db);
+  const all = await remote.list('jobs');
+  expect(all).toHaveLength(2500);
+  expect(all[1234].title).toBe('t1234');
+  expect(calls.map((c) => c.range[0])).toEqual([0, 1000, 2000]);
+  calls.length = 0;
+  const ids = rows.slice(0, 120).map((r) => r.id);
+  expect(await remote.find('jobs', { id: ids })).toHaveLength(120);
+  expect(calls.map((c) => c.in)).toEqual([50, 50, 20]);
+});

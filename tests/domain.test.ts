@@ -3,6 +3,7 @@ import {
   normalize,
   evaluate,
   duplicate,
+  DuplicateIndex,
   canonicalUrl,
   language,
   workload,
@@ -224,4 +225,61 @@ describe('granice bezpieczeństwa i harmonogram', () => {
     expect(buildReport([], '2026-10-11')).toBe(
       'No worthwhile new vacancies found in the last 24 hours.',
     ));
+});
+
+describe('DuplicateIndex', () => {
+  it('returns the same first match as a linear duplicate() scan', () => {
+    const ws = '00000000-0000-4000-8000-000000000001';
+    const base = normalize(raw, ws, 'fixture');
+    const jobs = [
+      {
+        ...normalize({ ...raw, id: '2', url: 'https://example.invalid/jobs/2' }, ws, 'other'),
+        id: 'a',
+      },
+      { ...base, id: 'b', sourceJobId: 'x', canonicalUrl: 'https://example.invalid/x' },
+      { ...base, id: 'c' },
+      {
+        ...base,
+        id: 'd',
+        source: 'third',
+        sourceJobId: 'y',
+        canonicalUrl: 'https://example.invalid/y',
+        contentHash: 'changed',
+      },
+    ];
+    const index = new DuplicateIndex(jobs);
+    const probes = [
+      base,
+      { ...base, source: 'unknown', sourceJobId: 'z', canonicalUrl: 'https://example.invalid/z' },
+      {
+        ...base,
+        source: 'third',
+        sourceJobId: 'y',
+        canonicalUrl: 'https://example.invalid/q',
+        contentHash: 'q',
+      },
+      {
+        ...base,
+        source: 'none',
+        sourceJobId: 'n',
+        canonicalUrl: 'https://example.invalid/n',
+        contentHash: 'n',
+      },
+    ];
+    for (const probe of probes)
+      expect(index.find(probe)?.id).toBe(jobs.find((j) => duplicate(j, probe))?.id);
+  });
+  it('drops stale keys after an in-place update', () => {
+    const ws = '00000000-0000-4000-8000-000000000001';
+    const job = { ...normalize(raw, ws, 'fixture'), id: 'a' };
+    const index = new DuplicateIndex([job]);
+    index.add({ ...job, contentHash: 'new' });
+    const probe = {
+      ...job,
+      source: 'other',
+      sourceJobId: 'o',
+      canonicalUrl: 'https://example.invalid/o',
+    };
+    expect(index.find(probe)).toBeUndefined();
+  });
 });

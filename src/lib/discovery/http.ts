@@ -45,6 +45,8 @@ export async function safeFetch(
     maxBytes?: number;
     method?: string;
     redirects?: number;
+    /** Resolve on response headers and drop the body (status checks). */
+    discardBody?: boolean;
   } = {},
 ): Promise<{
   status: number;
@@ -91,6 +93,11 @@ export async function safeFetch(
             headers: undefined,
             redirects: (options.redirects ?? 0) + 1,
           }).then(resolve, reject);
+          return;
+        }
+        if (options.discardBody) {
+          res.destroy();
+          resolve({ status, body: '', url: url.toString(), headers });
           return;
         }
         const chunks: Buffer[] = [];
@@ -141,7 +148,10 @@ export async function verifyLink(url: string) {
     'jobs.smartrecruiters.com',
   ];
   try {
-    const r = await safeFetch(url, { hosts: [...atsHosts, ...permitted], method: 'HEAD' });
+    const hosts = [...atsHosts, ...permitted];
+    let r = await safeFetch(url, { hosts, method: 'HEAD' });
+    if (r.status === 405 || r.status === 501)
+      r = await safeFetch(url, { hosts, discardBody: true });
     return r.status === 404 || r.status === 410
       ? ('EXPIRED' as const)
       : r.status >= 200 && r.status < 300

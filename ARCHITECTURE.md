@@ -32,6 +32,8 @@ Relacyjne kolumny `id`, `workspace_id`, daty oraz JSONB `data` mieszczą walidow
 
 Świadomie połączono część tabel ze specyfikacji: pracodawcy i zdrowie źródła w `job_sources`, doświadczenie/umiejętności/proweniencja w `candidate_facts`, master/szablon/wersja/dopasowanie/zmiany/metadata pliku w `cv_versions`, składowe ostatecznej oceny w `jobs`, osobne niezależne oceny w `job_evaluation_passes`. Nie utrzymujemy kilku niespójnych kopii tego samego profilu. `raw_job_observations`, `job_revisions`, `job_feedback` i `audit_events` przechowują historię bez treści prywatnych w audycie.
 
+Worker czyta tylko potrzebne wiersze: `Repository.find` filtruje pola JSONB lub kolumny generowane `job_id`/`run_id` po stronie SQL, a indeksy obejmują te filtry. Deduplikacja pobiera wyłącznie kandydatów po `sourceJobId`, URL i `contentHash`. Pełne odczyty są stronicowane po 1000 wierszy, zgodnie z limitem `max_rows` Supabase. Panel otrzymuje aktywne zadania, błędy z 7 dni i zużycie z bieżącego miesiąca.
+
 ## Kolejka
 
 Run jest idempotentny według klucza. Unikalny indeks zapobiega dwóm aktywnym runom. Deterministyczne identyfikatory etapów umożliwiają ponowienie inicjalizacji. Źródła → strony tablic ATS → pojedyncze oferty → opcjonalne CV → raport. Leasing zadań: 3 minuty, `FOR UPDATE SKIP LOCKED`, token dzierżawy, maks. 3 próby. Worker przejmuje osierocone zadania, a wyczerpane oznacza FAILED. Błędy jednego źródła nie kasują poprzednich wyników. Raport czeka na zakończenie pozostałych zadań; run z błędami jest PARTIAL.

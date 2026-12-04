@@ -1,4 +1,5 @@
 import 'server-only';
+import { timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
@@ -65,9 +66,10 @@ export async function requireMember(admin = false) {
 }
 export function cronAuthorized(request: Request) {
   const secret = process.env.CRON_SECRET;
-  return (
-    !!secret && secret.length >= 32 && request.headers.get('authorization') === `Bearer ${secret}`
-  );
+  if (!secret || secret.length < 32) return false;
+  const expected = Buffer.from(`Bearer ${secret}`),
+    actual = Buffer.from(request.headers.get('authorization') ?? '');
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get('origin');
