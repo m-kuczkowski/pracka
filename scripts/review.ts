@@ -11,6 +11,7 @@ import {
 } from '../src/lib/review/server';
 import { reviewBackend, setupSupabase } from '../src/lib/review/backend';
 import { selfTest } from '../src/lib/review/selftest';
+import { init } from '../src/lib/review/init';
 import { option, packageFromArgs } from '../src/lib/review/cli';
 import { SERVICE_LABEL, launchAgentPlist } from '../src/lib/review/service';
 import {
@@ -27,6 +28,7 @@ import {
 
 const usage = `Użycie: npm run review -- <polecenie>
 Konfiguracja (raz na komputer):
+  init --agent codex|claude [--no-service]  wszystko naraz: .env, workspace, test, usługa
   setup                                  sprawdza konfigurację Supabase
   selftest                               pełny test obiegu (sprząta po sobie)
   install | uninstall                    strona zawsze pod http://127.0.0.1:4319 (usługa macOS)
@@ -110,6 +112,18 @@ async function main() {
   if (command === 'serve') return serve(args);
   if (['help', '--help', '-h'].includes(command)) return console.log(usage);
   if (command === 'install') return install(args);
+  if (command === 'init') {
+    const ok = await init({
+      cwd: process.cwd(),
+      env: process.env,
+      agent: option(args, '--agent'),
+      service: !args.includes('--no-service'),
+      log: (line) => console.log(line),
+      installService: () => install(['--no-open', ...args]),
+    });
+    if (!ok) process.exitCode = 1;
+    return;
+  }
   if (command === 'uninstall') return uninstall();
   if (command === 'setup') {
     const result = await setupSupabase();

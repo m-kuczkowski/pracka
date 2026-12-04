@@ -119,3 +119,24 @@ export async function setupSupabase(env: Env = process.env) {
     ],
   };
 }
+
+/**
+ * Shared workspace for a new computer: the single existing one, or a new ID on the first
+ * computer (setupSupabase then creates the row). Several workspaces need a human decision.
+ */
+export async function discoverWorkspace(env: Env = process.env) {
+  const { data, error } = await client(env).from('workspaces').select('id').limit(3);
+  if (error)
+    throw new ReviewError(
+      'Nie można odczytać workspace (' +
+        (error.code || error.message) +
+        ') — sprawdź klucze Supabase, migracje i proxy',
+    );
+  if (data.length > 1)
+    throw new ReviewError(
+      'W Supabase jest kilka workspace — wpisz właściwy WORKSPACE_ID do .env (ten sam co na drugim komputerze)',
+    );
+  return data.length
+    ? { id: data[0].id as string, created: false }
+    : { id: randomUUID(), created: true };
+}

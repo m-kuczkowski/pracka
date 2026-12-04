@@ -56,14 +56,23 @@ Kandydatka zatwierdza każde dopasowane CV na stronie `http://127.0.0.1:4319`. S
 
 Każda oferta należy do agenta, który ją zarezerwował. Nowa wersja CV jest możliwa tylko po „Popraw…” i potwierdzeniu odbioru uwag.
 
-## Konfiguracja komputera
+## Konfiguracja komputera (wykonuje agent)
 
-Na każdym z dwóch komputerów w pliku `.env` w katalogu repozytorium (poza Git) ustaw te same `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` i `WORKSPACE_ID` oraz własne `REVIEW_AGENT` (`codex` albo `claude`). Klucz service_role daje pełny dostęp do projektu — trzymaj go wyłącznie w `.env` i nie wklejaj do czatu ani logów.
+Wykonaj te kroki przy pierwszej pracy na danym komputerze albo gdy dowolne polecenie `npm run review` zgłosi brak konfiguracji. Nie proś użytkownika o uruchamianie poleceń; poproś go wyłącznie o wpisanie kluczy do pliku `.env`.
 
-1. Jednorazowo zastosuj migracje z `supabase/migrations` w projekcie Supabase (`npx supabase link --project-ref <ref>` i `npx supabase db push` albo kolejno w SQL Editor).
-2. Na każdym komputerze wykonaj `npm ci`, `npm run review -- setup` i `npm run review -- selftest`. `setup` sprawdza połączenie, tabele i prywatny bucket, tworzy workspace i wskazuje brakujące wartości (bez wypisywania sekretów). `selftest` przechodzi pełny obieg (rezerwacja, CV w Storage, decyzja, wysyłka) i usuwa swój rekord.
-3. Na komputerze, na którym kandydatka przegląda CV, wykonaj `npm run review -- install`. Strona będzie stale pod `http://127.0.0.1:4319` (warto dodać ją do zakładek), uruchomi się z systemem i wyświetli powiadomienie przy nowym CV. Usługa korzysta z `.env` w repozytorium; po zmianie `.env` lub ustawień proxy wykonaj `install` ponownie. `uninstall` ją usuwa.
-4. Przed pierwszym użyciem przetestuj rezerwację: na obu komputerach jednocześnie wykonaj `npm run review -- reserve TEST-1`. Dokładnie jeden agent powinien dostać `"ok": true`; zwycięzca wykonuje `release TEST-1`.
+1. `git pull` i `npm ci` w katalogu repozytorium.
+2. `npm run review -- init --agent <codex|claude>`, podając własny identyfikator. Polecenie:
+   - tworzy `.env` z `.env.example`, jeśli go brak, i zapisuje `REVIEW_AGENT`;
+   - zatrzymuje się z komunikatem `STOP`, gdy brakuje `SUPABASE_URL` lub `SUPABASE_SERVICE_ROLE_KEY`. Wtedy poproś użytkownika, aby wpisał je do `.env` w katalogu repozytorium (te same wartości co na drugim komputerze; komunikat podaje, gdzie je znaleźć w Supabase). **Nigdy nie proś o wklejenie klucza do czatu i nie wyświetlaj zawartości `.env`.** Po potwierdzeniu użytkownika uruchom `init` ponownie;
+   - ustala `WORKSPACE_ID` automatycznie: na pierwszym komputerze tworzy nowy, na drugim pobiera istniejący z Supabase;
+   - sprawdza tabele i prywatny bucket, wykonuje `selftest` i na macOS instaluje usługę strony przeglądu pod `http://127.0.0.1:4319` (uruchamia się z systemem i powiadamia o nowym CV). `--no-service` pomija usługę.
+3. Oczekiwany koniec: linia `Gotowe.`. Przy błędzie:
+   - `Brak tabel` — zastosuj migracje z `supabase/migrations` (`npx supabase db push` po `npx supabase link`) albo poproś użytkownika o wklejenie ich w SQL Editor (`cat supabase/migrations/*.sql | pbcopy`);
+   - błąd certyfikatu lub połączenia za proxy firmowym — dopisz do `.env` `NODE_EXTRA_CA_CERTS=<pakiet PEM z certyfikatem głównym proxy>`, a na macOS wyeksportuj certyfikat z pęku kluczy, jeśli go brak w pakiecie;
+   - `launchctl` — patrz uwagi dla Codex poniżej.
+4. Opcjonalny test z drugim agentem: obaj jednocześnie wykonujecie `npm run review -- reserve TEST-1`; dokładnie jeden dostaje `"ok": true` i wykonuje `release TEST-1`.
+
+Po zmianie `.env` lub ustawień proxy wykonaj ponownie `npm run review -- install`. `uninstall` usuwa usługę.
 
 ### Codex i Claude Code
 
@@ -75,4 +84,4 @@ Na każdym z dwóch komputerów w pliku `.env` w katalogu repozytorium (poza Git
   network_access = true
   ```
 
-- `install` zapisuje usługę w `~/Library/LaunchAgents`, czyli poza repozytorium. Wykonaj je samodzielnie w terminalu, a nie z sandboxu agenta.
+- `init` i `install` zapisują usługę w `~/Library/LaunchAgents` (poza repozytorium) i wywołują `launchctl`. W Codex poproś o zgodę na wykonanie tego polecenia poza sandboxem (eskalacja uprawnień). Claude Code wykona je po zwykłym potwierdzeniu.

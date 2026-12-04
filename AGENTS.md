@@ -11,3 +11,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Wspólny proces rekrutacji
 
 Instrukcja dla Codexa i Claude’a znajduje się w [docs/agents.md](docs/agents.md).
+
+Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Jeśli `init` zgłosi `STOP`, poproś użytkownika o wpisanie kluczy Supabase do pliku `.env` — nigdy do czatu.

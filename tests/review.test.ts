@@ -17,6 +17,9 @@ import {
 import { createReviewServer, watchNewCVs } from '../src/lib/review/server';
 import { packageFromArgs } from '../src/lib/review/cli';
 import { launchAgentPlist } from '../src/lib/review/service';
+import { init } from '../src/lib/review/init';
+import { readEnvFile, setEnvValues } from '../src/lib/review/envfile';
+import { copyFile, mkdir, readFile, stat } from 'node:fs/promises';
 import { reviewBackend } from '../src/lib/review/backend';
 import { selfTest } from '../src/lib/review/selftest';
 
@@ -210,6 +213,41 @@ describe('agent conveniences', () => {
     expect(plist).toContain('<key>HTTPS_PROXY</key><string>http://proxy:8080</string>');
     expect(plist).toContain('/Users/a&amp;b/pracka/.env');
     expect(plist).not.toContain('sb_secret');
+  });
+});
+
+describe('init', () => {
+  it('creates .env from the template, records the agent and asks the user for Supabase keys', async () => {
+    const cwd = path.join(dir, 'init');
+    await mkdir(cwd);
+    await copyFile('.env.example', path.join(cwd, '.env.example'));
+    const lines: string[] = [];
+    const env: Record<string, string | undefined> = {};
+    const ok = await init({
+      cwd,
+      env,
+      agent: 'claude',
+      service: false,
+      log: (l) => lines.push(l),
+      installService: async () => {},
+    });
+    expect(ok).toBe(false);
+    expect(lines.join('\n')).toContain('STOP');
+    expect(lines.join('\n')).toContain('SUPABASE_SERVICE_ROLE_KEY');
+    const file = await readEnvFile(path.join(cwd, '.env'));
+    expect(file.REVIEW_AGENT).toBe('claude');
+    expect(file.DEMO_MODE).toBe('true');
+    expect((await stat(path.join(cwd, '.env'))).mode & 0o777).toBe(0o600);
+    await expect(
+      init({ cwd, env: {}, service: false, log: () => {}, installService: async () => {} }),
+    ).resolves.toBe(false);
+  });
+  it('replaces existing keys and appends new ones without touching other lines', async () => {
+    const file = path.join(dir, 'replace.env');
+    await writeFile(file, '# komentarz\nA=1\nB=\n');
+    await setEnvValues(file, { B: 'x', C: 'y' });
+    expect(await readEnvFile(file)).toEqual({ A: '1', B: 'x', C: 'y' });
+    expect(await readFile(file, 'utf8')).toContain('# komentarz');
   });
 });
 
