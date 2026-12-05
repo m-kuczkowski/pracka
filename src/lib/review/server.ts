@@ -1,8 +1,19 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { ZodError } from 'zod';
-import { ReviewError, cvFile, decide, latest, reviewItems, type ReviewBackend } from './store';
+import { z, ZodError } from 'zod';
+import { ReviewError, cvFile, latest, reviewItems, type ReviewBackend } from './store';
+import {
+  candidateQuestions,
+  decideAndLearn,
+  deleteAnswer,
+  listAnswers,
+  setAnswer,
+} from './knowledge';
+
+const answerSchema = z
+  .object({ question: z.string().min(1).max(500), answer: z.string().min(1).max(4000) })
+  .strict();
 import { reviewPage } from './page';
 
 const MAX_BODY = 16 * 1024;
@@ -62,8 +73,20 @@ export function createReviewServer(
         });
         return res.end(reviewPage(nonce, token));
       }
-      if (req.method === 'GET' && url.pathname === '/api/items')
-        return send(res, 200, { items: await reviewItems(backend) });
+      if (req.method === 'GET' && url.pathname === '/api/items') {
+        const [items, questions, answers] = await Promise.all([
+          reviewItems(backend),
+          candidateQuestions(backend),
+          listAnswers(backend),
+        ]);
+        return send(res, 200, {
+          items,
+          questions,
+          answers: answers
+            .filter((a) => a.answer)
+            .sort((a, b) => a.question.localeCompare(b.question, 'pl')),
+        });
+      }
       const cv = /^\/cv\/([^/]+)\/(\d+)$/.exec(url.pathname);
       if (req.method === 'GET' && cv) {
         let id = '';
@@ -87,12 +110,24 @@ export function createReviewServer(
         });
         return res.end(file.bytes);
       }
-      if (req.method === 'POST' && url.pathname === '/api/decide') {
+      if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         if (!sameToken(String(req.headers['x-review-token'] ?? ''), token))
           return send(res, 403, { error: 'Nieprawidłowy token sesji — odśwież stronę' });
         if (!req.headers['content-type']?.startsWith('application/json'))
           return send(res, 415, { error: 'Wymagany JSON' });
-        return send(res, 200, { item: await decide(backend, await readJson(req)) });
+        const body = await readJson(req);
+        if (url.pathname === '/api/decide')
+          return send(res, 200, { item: await decideAndLearn(backend, body) });
+        if (url.pathname === '/api/answer') {
+          const a = answerSchema.parse(body);
+          return send(res, 200, {
+            answer: await setAnswer(backend, a.question, a.answer, 'candidate'),
+          });
+        }
+        if (url.pathname === '/api/answer-delete') {
+          await deleteAnswer(backend, answerSchema.pick({ question: true }).parse(body).question);
+          return send(res, 200, { ok: true });
+        }
       }
       return send(res, 404, 'Nie znaleziono');
     } catch (e) {

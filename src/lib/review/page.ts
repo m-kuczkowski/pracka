@@ -32,13 +32,20 @@ dialog::backdrop{background:#0008}textarea{width:100%;min-height:140px;font:inhe
 .changes-title{font-size:13px;font-weight:600;margin:12px 0 0}.hint{margin-left:auto;font-size:12px;color:var(--muted)}
 kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-monospace,monospace}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips button{padding:4px 10px;font-size:13px;border-radius:99px}
+.q{border-left:3px solid var(--fix)}.q textarea{min-height:70px;margin-top:8px}.q .actions{margin-top:8px}
+.packet dt{font-weight:600;margin-top:8px}.packet dd{margin:2px 0 0;white-space:pre-wrap}
+details summary{cursor:pointer;font-weight:600}.letter{white-space:pre-wrap;margin-top:8px}
+.bank-row{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.bank-row .a{white-space:pre-wrap;color:var(--muted)}.bank-row button{padding:4px 10px;font-size:13px}
 .error{color:var(--no);min-height:1.5em;margin:6px 0 0}#toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;display:none}
 </style>
 </head>
 <body>
 <header><h1>Przegląd CV od agentów</h1><span class="count" id="count"></span><span class="hint">Pierwsze CV: <kbd>A</kbd> akceptuj · <kbd>P</kbd> popraw · <kbd>N</kbd> nie wysyłaj</span></header>
 <main>
+<section id="questions"></section>
 <section id="pending"></section>
+<details class="card" id="bank-card"><summary>Bank odpowiedzi do formularzy (<span id="bank-count">0</span>)</summary><div id="bank"></div></details>
 <section class="card" id="history-card"><h2 class="title">Ostatnie decyzje</h2><div id="decided"></div></section>
 </main>
 <dialog id="dialog">
@@ -57,6 +64,90 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-mo
   var token = document.querySelector('meta[name="review-token"]').content;
   var labels = { accept: 'Zaakceptowane', fix: 'Do poprawy', reject: 'Oferta odrzucona' };
   var last = '';
+  var drafts = {};
+  async function post(path, body) {
+    var r = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Review-Token': token },
+      body: JSON.stringify(body)
+    });
+    var data = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(data.error || 'Nie udało się zapisać');
+    return data;
+  }
+  function answerBox(question, initial, onSaved, label) {
+    var wrap = el('div');
+    var t = el('textarea'); t.value = drafts[question] !== undefined ? drafts[question] : (initial || '');
+    t.setAttribute('aria-label', 'Odpowiedź: ' + question);
+    t.addEventListener('input', function () { drafts[question] = t.value; });
+    var row = el('div', 'actions');
+    var save = el('button', 'accept', label || 'Zapisz odpowiedź');
+    save.addEventListener('click', async function () {
+      if (!t.value.trim()) { toast('Wpisz odpowiedź'); return; }
+      save.disabled = true;
+      try {
+        await post('/api/answer', { question: question, answer: t.value.trim() });
+        delete drafts[question];
+        toast('Zapisano — agenci użyją tej odpowiedzi');
+        if (onSaved) onSaved();
+        await load(true);
+      } catch (e) { toast(e.message); save.disabled = false; }
+    });
+    row.appendChild(save);
+    wrap.appendChild(t); wrap.appendChild(row);
+    return wrap;
+  }
+  function renderQuestions(questions) {
+    var box = document.getElementById('questions'); box.replaceChildren();
+    if (!questions.length) return;
+    var asked = questions.filter(function (q) { return q.askedBy; });
+    var profile = questions.filter(function (q) { return !q.askedBy; });
+    asked.forEach(function (q) {
+      var c = el('article', 'card q');
+      c.appendChild(el('h2', 'title', q.question));
+      c.appendChild(el('div', 'meta', ['Pyta ' + q.askedBy, q.offerId ? 'oferta ' + q.offerId : '', q.context].filter(Boolean).join(' · ')));
+      c.appendChild(answerBox(q.question));
+      box.appendChild(c);
+    });
+    if (profile.length) {
+      var d = el('details', 'card q');
+      if (!asked.length && !document.querySelector('#pending article')) d.open = true;
+      d.appendChild(el('summary', null, 'Dane do formularzy — uzupełnij raz (' + profile.length + ')'));
+      d.appendChild(el('p', 'meta', profile[0].context));
+      profile.forEach(function (q) {
+        var row = el('div', 'section-space');
+        row.appendChild(el('p', 'changes-title', q.question));
+        row.appendChild(answerBox(q.question));
+        d.appendChild(row);
+      });
+      box.appendChild(d);
+    }
+  }
+  function renderBank(answers) {
+    document.getElementById('bank-count').textContent = answers.length;
+    var bank = document.getElementById('bank'); bank.replaceChildren();
+    if (!answers.length) bank.appendChild(el('p', 'meta', 'Brak zapisanych odpowiedzi.'));
+    answers.forEach(function (a) {
+      var row = el('div', 'bank-row');
+      var left = el('div');
+      left.appendChild(el('div', null, a.question));
+      left.appendChild(el('div', 'a', a.answer));
+      var right = el('div', 'actions');
+      var edit = el('button', null, 'Edytuj');
+      edit.addEventListener('click', function () {
+        left.replaceChildren(el('div', null, a.question), answerBox(a.question, a.answer, null, 'Zapisz zmianę'));
+        edit.remove();
+      });
+      var del = el('button', 'reject', 'Usuń');
+      del.addEventListener('click', async function () {
+        if (!confirm('Usunąć odpowiedź „' + a.question + '”?')) return;
+        try { await post('/api/answer-delete', { question: a.question }); await load(true); } catch (e) { toast(e.message); }
+      });
+      right.appendChild(edit); right.appendChild(del);
+      row.appendChild(left); row.appendChild(right);
+      bank.appendChild(row);
+    });
+  }
   var dialog = document.getElementById('dialog');
   var pendingAction = null;
   var first = null;
@@ -79,13 +170,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-mo
   function cvUrl(item, v) { return '/cv/' + encodeURIComponent(item.offerId) + '/' + v.version; }
   function when(iso) { return new Date(iso).toLocaleString('pl-PL'); }
   async function send(item, type, comment) {
-    var r = await fetch('/api/decide', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Review-Token': token },
-      body: JSON.stringify({ offerId: item.offerId, version: latest(item).version, type: type, comment: comment || '' })
-    });
-    var body = await r.json().catch(function () { return {}; });
-    if (!r.ok) throw new Error(body.error || 'Nie udało się zapisać decyzji');
+    await post('/api/decide', { offerId: item.offerId, version: latest(item).version, type: type, comment: comment || '' });
     toast(labels[type] + ': ' + item.company + ' — agent zaktualizuje arkusz');
     await load(true);
   }
@@ -159,6 +244,18 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-mo
       v.changes.forEach(function (x) { ch.appendChild(el('li', null, x)); });
       c.appendChild(ch);
     }
+    if (v.formAnswers && v.formAnswers.length) {
+      c.appendChild(el('p', 'changes-title', 'Odpowiedzi do formularza (zatwierdzasz razem z CV)'));
+      var dl = el('dl', 'packet changes');
+      v.formAnswers.forEach(function (x) { dl.appendChild(el('dt', null, x.question)); dl.appendChild(el('dd', null, x.answer)); });
+      c.appendChild(dl);
+    }
+    if (v.coverLetter) {
+      var letter = el('details');
+      letter.appendChild(el('summary', 'changes-title', 'List motywacyjny'));
+      letter.appendChild(el('div', 'letter', v.coverLetter));
+      c.appendChild(letter);
+    }
     if (item.risks.length) {
       var ul = el('ul', 'risks');
       item.risks.forEach(function (r) { ul.appendChild(el('li', null, r)); });
@@ -190,14 +287,17 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-mo
     c.appendChild(actions);
     return c;
   }
-  function render(items) {
+  function render(data) {
+    var items = data.items;
     var pending = items.filter(function (i) { return !latest(i).decision; })
       .sort(function (a, b) { return latest(a).createdAt.localeCompare(latest(b).createdAt); });
     var decided = items.filter(function (i) { return latest(i).decision; })
       .sort(function (a, b) { return latest(b).decision.decidedAt.localeCompare(latest(a).decision.decidedAt); })
       .slice(0, 30);
-    document.getElementById('count').textContent = pending.length ? 'Do decyzji: ' + pending.length : 'Wszystko przejrzane';
-    document.title = (pending.length ? '(' + pending.length + ') ' : '') + 'Przegląd CV';
+    var asked = (data.questions || []).filter(function (q) { return q.askedBy; }).length;
+    var todo = pending.length + asked;
+    document.getElementById('count').textContent = todo ? 'Do decyzji: ' + pending.length + (asked ? ' · pytania: ' + asked : '') : 'Wszystko przejrzane';
+    document.title = (todo ? '(' + todo + ') ' : '') + 'Przegląd CV';
     first = pending[0] || null;
     var p = document.getElementById('pending'); p.replaceChildren();
     if (!pending.length) p.appendChild(el('div', 'card empty', 'Brak CV do przejrzenia. Strona odświeża się automatycznie.'));
@@ -218,12 +318,17 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-mo
   }
   async function load(force) {
     if (dialog.open && !force) return;
+    // Do not rebuild the page while the candidate is typing an answer.
+    if (!force && document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
     try {
       var r = await fetch('/api/items', { cache: 'no-store' });
       var text = await r.text();
       if (text === last && !force) return;
       last = text;
-      render(JSON.parse(text).items);
+      var data = JSON.parse(text);
+      render(data);
+      renderQuestions(data.questions || []);
+      renderBank(data.answers || []);
     } catch (e) { document.getElementById('count').textContent = 'Serwer przeglądu jest niedostępny'; }
   }
   load(true);

@@ -36,3 +36,7 @@ Przechowuj tylko dane potrzebne do poszukiwania pracy. Nie wgrywaj szczególnych
 Właściciel powinien ocenić swój zakres obowiązków, rolę administratora danych, cel i podstawę przetwarzania, przejrzystość wobec kandydatki, retencję, umowy z dostawcami, transfery zagraniczne oraz prawa dostępu/sprostowania/usunięcia. Zakres szwajcarskiego FADP i ewentualnie GDPR zależy od faktycznego sposobu użycia i osób objętych przetwarzaniem. Techniczne kontrole tej aplikacji nie potwierdzają zgodności prawnej.
 
 Źródła do tej oceny: [szwajcarski FDPIC — ochrona danych](https://www.edoeb.admin.ch/en/data-protection), [oficjalny tekst GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng). Dokument nie stanowi automatycznego audytu ani deklaracji zgodności.
+
+## Przegląd CV i bank odpowiedzi agentów
+
+`npm run review` przechowuje w Supabase (tabela `agent_offers` z RLS, zapis wyłącznie kluczem service_role) dopasowane CV w prywatnym buckecie, decyzje kandydatki, bank odpowiedzi do formularzy (m.in. dane kontaktowe, dostępność, oczekiwania finansowe) oraz notatki o nawigacji po portalach. Notatki o portalach nie zawierają danych kandydatki. Strona przeglądu działa wyłącznie na `127.0.0.1`. Wpis z banku usuwa się na stronie („Bank odpowiedzi” → „Usuń”).

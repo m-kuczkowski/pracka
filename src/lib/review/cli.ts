@@ -12,7 +12,8 @@ export function options(args: string[], name: string) {
 
 /**
  * `add <offerId> --cv plik.pdf --company … --title … [--location …] [--url …] [--summary …]
- *  [--change …]… [--risk …]…` — builds the package without a temporary JSON file.
+ *  [--change …]… [--risk …]… [--answer "Pytanie::Odpowiedź"]…` — builds the package without a
+ *  temporary JSON file. The cover letter file is read by the caller.
  * Validation happens in addPackage.
  */
 export function packageFromArgs(args: string[], agent: string | undefined, cwd = process.cwd()) {
@@ -27,6 +28,12 @@ export function packageFromArgs(args: string[], agent: string | undefined, cwd =
     summary: option(args, '--summary'),
     risks: options(args, '--risk'),
     changes: options(args, '--change'),
+    answers: options(args, '--answer').map((qa) => {
+      const i = qa.indexOf('::');
+      return i < 0
+        ? { question: qa, answer: '' }
+        : { question: qa.slice(0, i).trim(), answer: qa.slice(i + 2).trim() };
+    }),
     cv: cv && path.resolve(cwd, cv),
   };
 }

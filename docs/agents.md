@@ -2,21 +2,25 @@
 
 ## Ściąga dla agenta
 
-Wszystkie polecenia mają postać `npm run review -- …` i zwracają JSON. Agent jest rozpoznawany po `REVIEW_AGENT` z `.env`. Szczegóły kroków opisują sekcje „Aplikowanie” i „Przegląd CV”.
+Wszystkie polecenia mają postać `npm run review -- …` i zwracają JSON. Agent jest rozpoznawany po `REVIEW_AGENT` z `.env`. Pracuj **partiami**: najpierw przygotuj kilka ofert, potem zbierz decyzje, na końcu wyślij wszystkie zaakceptowane (sekcja „Aplikowanie”).
 
-| Krok                                 | Polecenie                                                                                                    | Oczekiwana odpowiedź → dalej                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| 1. Zajęcie oferty                    | `reserve <ID>`                                                                                               | `"ok": true` → analizuj. `taken:<agent>` lub `rejected` → następna oferta  |
-| 2. Oferta nieaktualna lub rezygnacja | `release <ID>`                                                                                               | `"ok": true`                                                               |
-| 3. CV gotowe                         | `add <ID> --cv <plik.pdf> --company "…" --title "…" --url "https://…" --summary "…" --change "…" --risk "…"` | `"ok": true, "version": n` → status „Oczekuje na zatwierdzenie”            |
-| 4. Czekanie na kandydatkę            | `wait --offer <ID>` (domyślnie 1,5 min)                                                                      | lista decyzji; pusta = jeszcze brak, zajmij się inną ofertą i wróć później |
-| 5. Decyzja w arkuszu                 | ustaw `sheetStatus`, potem `ack <ID>`                                                                        | `"ok": true`                                                               |
-| 6a. „Zatwierdzona”                   | `start <ID>` tuż przed „Wyślij”                                                                              | tylko `"state": "sending"` pozwala wysłać                                  |
-| 6b. „Do poprawy”                     | popraw według `comment`, znowu krok 3                                                                        | nowa wersja                                                                |
-| 6c. „Oferta odrzucona”               | `release <ID>`                                                                                               | koniec                                                                     |
-| 7. Po wysyłce                        | `sent <ID>` albo przy niepewności `unclear <ID>`                                                             | `"ok": true`                                                               |
+| Krok                                 | Polecenie                                                                                                                                                            | Oczekiwana odpowiedź → dalej                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 0. Przegląd kolejki                  | `status`                                                                                                                                                             | etap każdej Twojej oferty i otwarte pytania                                              |
+| 1. Zajęcie oferty                    | `reserve <ID>`                                                                                                                                                       | `"ok": true` → analizuj. `taken:<agent>` lub `rejected` → następna oferta                |
+| 2. Oferta nieaktualna lub rezygnacja | `release <ID>`                                                                                                                                                       | `"ok": true`                                                                             |
+| 3. Pytania z formularza              | `answer get "<pytanie>"`                                                                                                                                             | dopasowania z banku (`score` 1 = to samo pytanie). Brak → `ask "<pytanie>" --offer <ID>` |
+| 4. Pakiet gotowy                     | `add <ID> --cv <plik.pdf> --company "…" --title "…" --url "https://…" --summary "…" --change "…" --risk "…" --answer "Pytanie::Odpowiedź" [--cover-letter list.txt]` | `"ok": true, "version": n` → status „Oczekuje na zatwierdzenie”, następna oferta         |
+| 5. Zbieranie decyzji                 | `wait` (domyślnie 1,5 min)                                                                                                                                           | `decisions` i `answers`; puste → przygotuj kolejną ofertę albo wywołaj `wait` ponownie   |
+| 6. Decyzja w arkuszu                 | ustaw `sheetStatus`, potem `ack <ID>`                                                                                                                                | `"ok": true`                                                                             |
+| 7a. „Zatwierdzona”                   | `portal get <adres>`, wypełnij formularz, `start <ID>` tuż przed „Wyślij”                                                                                            | tylko `"state": "sending"` pozwala wysłać                                                |
+| 7b. „Do poprawy”                     | popraw według `comment`, znowu krok 4                                                                                                                                | nowa wersja                                                                              |
+| 7c. „Oferta odrzucona”               | `release <ID>`                                                                                                                                                       | koniec                                                                                   |
+| 8. Po wysyłce                        | `sent <ID>` (albo `unclear <ID>`), potem `portal note <domena> "<wskazówka>"`                                                                                        | `"ok": true`                                                                             |
 
-`--change` opisuje jedną zmianę względem oryginalnego CV (maks. 10, np. `--change "Przeniesiono doświadczenie w logistyce na początek"`). Kandydatka widzi te punkty nad podglądem CV. `--risk` to brak lub ryzyko względem ogłoszenia. Oba parametry można powtarzać. Wartości ze spacjami podawaj w cudzysłowie.
+- `--change` opisuje jedną zmianę względem oryginalnego CV (maks. 10). `--risk` to brak lub ryzyko względem ogłoszenia.
+- `--answer "Pytanie::Odpowiedź"` to planowana odpowiedź w formularzu (maks. 40). Kandydatka zatwierdza je razem z CV, a zaakceptowane trafiają do banku.
+- Wszystkie trzy parametry można powtarzać. Wartości ze spacjami podawaj w cudzysłowie.
 
 ## Konfiguracja prywatna
 
@@ -34,25 +38,65 @@ Obaj agenci widzą całą listę. Szukaj aktywnych ofert w Bydgoszczy, Wrocławi
 
 ## Aplikowanie
 
-Polecenia `npm run review -- …` są wspólne dla obu komputerów: rezerwacje, CV i decyzje kandydatki zapisują się w Supabase. Identyfikator agenta pochodzi z `REVIEW_AGENT`. Każde polecenie zwraca JSON; odmowa ma `"ok": false` i kod wyjścia różny od zera.
+Polecenia `npm run review -- …` są wspólne dla obu komputerów: rezerwacje, CV, decyzje, bank odpowiedzi i notatki o portalach zapisują się w Supabase. Każde polecenie zwraca JSON; odmowa ma `"ok": false` i kod wyjścia różny od zera.
+
+### Praca partiami
+
+Nie czekaj na kandydatkę przy każdej ofercie:
+
+1. **Przygotowanie** — przygotuj pakiety dla kilku ofert (zwykle 5–10, kroki 1–4 poniżej), jedna po drugiej.
+2. **Decyzje** — wywołuj `wait` i przenoś decyzje do arkusza. Kandydatka przegląda całą partię jednym ciągiem i dostaje powiadomienie o każdym nowym CV.
+3. **Wysyłka** — wyślij wszystkie zaakceptowane pakiety. Poprawki wracają do partii przygotowania.
+
+Na początku każdej sesji wykonaj `status`: pokazuje, co jest w toku, w tym oferty pozostawione przez poprzednią sesję.
+
+### Kroki dla jednej oferty
 
 1. Wybierz rekord po ID w arkuszu („Nowa”, „Do rozważenia” lub „Do poprawy”) i wykonaj `reserve <ID>` **przed otwarciem ogłoszenia, szczegółową analizą i tworzeniem CV**. Rezerwacja trwa 15 minut, a ponowne `reserve` ją odnawia. Odpowiedź `taken:<agent>` oznacza, że ofertą zajmuje się drugi agent; przejdź do następnej. Przy błędzie połączenia również przejdź dalej. Wstępne wyszukiwanie i przegląd listy są wspólne.
 2. Otwórz zarezerwowane ogłoszenie i od razu zweryfikuj aktualność. Jeśli źródło potwierdza, że oferta wygasła lub została usunięta, ustaw „Nieaktualna” w polach Status i Aktualność, wpisz datę i podstawę weryfikacji, wykonaj `release <ID>` i przejdź dalej. Gdy źródło jest niedostępne technicznie, odnotuj brak potwierdzenia i wykonaj `release`.
 3. Sprawdź historię aplikacji, oceń dopasowanie i przygotuj CV. W polu „Miejscowość zamieszkania” oraz w nagłówku CV wpisz potwierdzone przez kandydatkę miasto z prywatnej konfiguracji, również gdy oferta jest w innym mieście. Lokalizację stanowiska zachowaj zgodnie z ogłoszeniem. Pełny adres wpisz tylko wtedy, gdy jest wymagany i potwierdzony.
-4. Przekaż CV do przeglądu (`add`, sekcja „Przegląd CV”) i ustaw „Oczekuje na zatwierdzenie”. W czasie oczekiwania możesz zarezerwować i przygotować kolejne oferty. Od tej chwili rezerwacja jest trwała do decyzji. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`.
-5. Po akceptacji kandydatki i aktualizacji arkusza wypełnij formularz i załącz dokładnie zatwierdzony plik. Brakujące odpowiedzi potwierdź z kandydatką. Bezpośrednio przed kliknięciem „Wyślij” wykonaj `start <ID>`; wysyłaj wyłącznie po `{"ok": true, "state": "sending"}`. `start` odmawia (`not-approved`, `sheet-not-updated`), jeśli ta wersja CV nie została zaakceptowana albo decyzja nie trafiła do arkusza. Po potwierdzeniu portalu wykonaj `sent <ID>` i zapisz wersję CV oraz dowód wysyłki w prywatnym rejestrze. Przy niejasnym wyniku lub braku odpowiedzi `start` wykonaj `unclear <ID>` i sprawdź historię portalu lub pocztę przed ponowieniem. Po rozpoczęciu wysyłki `release` nie działa — oferta pozostaje zablokowana.
+   - Jeśli ogłoszenie pokazuje pytania formularza (lub portal jest znany z notatek), przygotuj odpowiedzi już teraz. Dla każdego pytania wykonaj `answer get "<pytanie>"`.
+   - Użyj dopasowania, które odpowiada na to samo pytanie (`score` bliski 1 albo oczywista zgodność treści).
+   - Gdy w banku brak odpowiedzi, wykonaj `ask "<pytanie>" --offer <ID> --context "<firma, stanowisko>"` i nie zgaduj. Kandydatka odpowie na stronie przeglądu, a odpowiedź wróci w `wait`.
+   - Odpowiedzi opisowe (np. „Dlaczego chcesz u nas pracować?”) i list motywacyjny pisz na podstawie faktów z CV.
+4. Przekaż pakiet do przeglądu (`add` z `--answer` dla przygotowanych odpowiedzi i `--cover-letter`, jeśli list jest wymagany; sekcja „Przegląd CV”) i ustaw „Oczekuje na zatwierdzenie”. Przejdź do następnej oferty. Od tej chwili rezerwacja jest trwała do decyzji. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`.
+5. Po akceptacji i aktualizacji arkusza przygotuj wysyłkę:
+   - Przed otwarciem portalu wykonaj `portal get <adres oferty>` i skorzystaj ze wskazówek drugiego agenta (logowanie, położenie przycisku „Aplikuj”, kroki formularza, pułapki).
+   - Wypełnij formularz zatwierdzonymi odpowiedziami z pakietu i bankiem (`answer get`), a następnie załącz dokładnie zatwierdzony plik.
+   - Pytanie spoza pakietu i banku: przy danych faktograficznych (np. data, liczba lat doświadczenia) wykonaj `ask` i wróć do oferty po odpowiedzi. Pytania opisowe uzupełniaj na podstawie faktów z CV.
+
+   Bezpośrednio przed kliknięciem „Wyślij” wykonaj `start <ID>`; wysyłaj wyłącznie po `{"ok": true, "state": "sending"}`. `start` odmawia (`not-approved`, `sheet-not-updated`), jeśli ta wersja CV nie została zaakceptowana albo decyzja nie trafiła do arkusza.
+
+   Po wysyłce:
+   - Po potwierdzeniu portalu wykonaj `sent <ID>` i zapisz wersję CV oraz dowód wysyłki w prywatnym rejestrze.
+   - Przy niejasnym wyniku lub braku odpowiedzi `start` wykonaj `unclear <ID>` i sprawdź historię portalu lub pocztę przed ponowieniem.
+   - Po rozpoczęciu wysyłki `release` nie działa — oferta pozostaje zablokowana.
+
+6. Po każdej aplikacji na portalu zapisz 1–3 krótkie wskazówki: `portal note <domena> "<wskazówka>"`, np. „Logowanie przez Google; Aplikuj → Szybka aplikacja; CV w kroku 2, limit 5 MB; pytanie o wynagrodzenie obowiązkowe”. Zapisuj wyłącznie nawigację i pułapki, bez danych kandydatki.
+
+## Bank odpowiedzi
+
+Bank zawiera dane do formularzy i odpowiedzi na pytania rekrutacyjne. Jest wspólny dla obu agentów, a kandydatka uzupełnia go i poprawia na stronie przeglądu (sekcje „Dane do formularzy” i „Bank odpowiedzi”). Źródła wpisów:
+
+- kandydatka (odpowiedzi na pytania z `ask` i dane podstawowe: kontakt, miasto, dostępność, okres wypowiedzenia, oczekiwania finansowe, języki, zgody);
+- odpowiedzi z pakietów zaakceptowanych razem z CV;
+- `answer set "<pytanie>" "<odpowiedź>"` — tylko dla faktów potwierdzonych przez kandydatkę lub wprost wynikających z CV.
+
+`answer get` zwraca najlepsze dopasowania z wynikiem `score`. Sprawdź, czy dopasowanie naprawdę odpowiada na zadane pytanie. Nie wyświetlaj danych z banku w logach publicznych i nie zapisuj ich w repozytorium.
 
 ## Przegląd CV
 
 Kandydatka zatwierdza każde dopasowane CV na stronie `http://127.0.0.1:4319`. Strona działa jako usługa macOS (`npm run review -- install`), więc jest dostępna stale, także po zakończeniu sesji agenta. Bez usługi uruchom ją przez `npm run review`. Oba komputery pokazują te same CV od obu agentów. Nowe CV wywołuje powiadomienie macOS z dźwiękiem. Strona działa tylko lokalnie, bez logowania i bez dostępu do arkusza; arkusz aktualizuje agent.
 
-1. Dodaj CV: `npm run review -- add <ID> --cv <plik.pdf> --company "…" --title "…" [--location "…"] [--url "https://…"] [--summary "dlaczego pasuje"] [--change "…"]… [--risk "…"]…`. Plik CV (PDF z podglądem albo DOCX, do 3 MB) trzymaj poza repozytorium, np. w `.data/`. `add` wymaga aktywnej rezerwacji tej oferty. Zawsze podaj 3–5 punktów `--change`, aby kandydatka wiedziała, co sprawdzić.
+1. Dodaj pakiet: `npm run review -- add <ID> --cv <plik.pdf> --company "…" --title "…" [--location "…"] [--url "https://…"] [--summary "dlaczego pasuje"] [--change "…"]… [--risk "…"]… [--answer "Pytanie::Odpowiedź"]… [--cover-letter list.txt]`. Kandydatka widzi CV, listę zmian, odpowiedzi do formularza i list motywacyjny i zatwierdza wszystko jedną decyzją. Plik CV (PDF z podglądem albo DOCX, do 3 MB) trzymaj poza repozytorium, np. w `.data/`. `add` wymaga aktywnej rezerwacji tej oferty. Zawsze podaj 3–5 punktów `--change`, aby kandydatka wiedziała, co sprawdzić.
 2. Strona pokazuje kolejkę od najstarszego CV. Kandydatka wybiera „Akceptuj”, „Popraw…” (opis jest wymagany; dostępne są gotowe uwagi do kliknięcia) albo „Nie wysyłaj” (powód opcjonalny). Skróty `A`, `P` i `N` działają na pierwsze CV w kolejce. Agent nie musi otwierać przeglądarki; jeśli usługa nie jest zainstalowana, uruchom `npm run review` w tle.
-3. Czekaj na decyzję: `npm run review -- wait --offer <ID>`. Bez `--offer` polecenie zwraca pierwsze decyzje dla dowolnej Twojej oferty. Domyślnie czeka 1,5 minuty, bo narzędzia agentów zwykle przerywają polecenia po ok. 2 minutach. Jeśli Twoje narzędzie pozwala na dłuższe polecenia, użyj np. `--timeout 9`. Pusta lista oznacza brak decyzji: zajmij się innymi ofertami albo wywołaj `wait` ponownie. Każdy wpis zawiera `sheetStatus` do ustawienia w kolumnie Status:
+3. Zbieraj decyzje: `npm run review -- wait` (opcjonalnie `--offer <ID>`). Wynik ma dwie listy: `decisions` (decyzje o pakietach) i `answers` (odpowiedzi kandydatki na Twoje pytania z `ask`; każda zostaje zwrócona raz i trafia do banku). Domyślnie czeka 1,5 minuty, bo narzędzia agentów zwykle przerywają polecenia po ok. 2 minutach. Jeśli Twoje narzędzie pozwala na dłuższe polecenia, użyj np. `--timeout 9`. Puste listy oznaczają brak nowych informacji: przygotuj kolejną ofertę albo wywołaj `wait` ponownie. Każda decyzja zawiera `sheetStatus` do ustawienia w kolumnie Status:
    - `Zatwierdzona` — po `ack` przejdź do kroku 5 „Aplikowanie”.
    - `Do poprawy` — popraw CV według `comment`, wyłącznie na podstawie faktów z oryginalnego CV. Rezerwacja pozostaje Twoja. Po `ack` dodaj nową wersję tym samym ID (`add`) i ustaw ponownie „Oczekuje na zatwierdzenie”.
    - `Oferta odrzucona` — ustaw ten status, wpisz powód z `comment` (jeśli podany), wykonaj `ack` i `release`. Oferty nie można już zarezerwować.
 4. `npm run review -- ack <ID>` wykonuj dopiero po udanej aktualizacji arkusza. Do tego czasu strona pokazuje decyzję jako „czeka na agenta”, a `wait` i `pending` zwracają ją ponownie.
+
+Na stronie kandydatka widzi też pytania od agentów i brakujące dane do formularzy. Odpowiada na nie w dowolnej chwili; każda odpowiedź trafia do banku i nie jest zadawana ponownie.
 
 Każda oferta należy do agenta, który ją zarezerwował. Nowa wersja CV jest możliwa tylko po „Popraw…” i potwierdzeniu odbioru uwag.
 

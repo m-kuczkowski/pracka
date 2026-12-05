@@ -12,6 +12,16 @@ import {
 import { reviewBackend, setupSupabase } from '../src/lib/review/backend';
 import { selfTest } from '../src/lib/review/selftest';
 import { init } from '../src/lib/review/init';
+import {
+  addPortalNote,
+  agentStatus,
+  askQuestion,
+  findAnswers,
+  listAnswers,
+  portalNotes,
+  setAnswer,
+  waitForUpdates,
+} from '../src/lib/review/knowledge';
 import { option, packageFromArgs } from '../src/lib/review/cli';
 import { SERVICE_LABEL, launchAgentPlist } from '../src/lib/review/service';
 import {
@@ -22,7 +32,6 @@ import {
   latest,
   pendingDecisions,
   reservation,
-  waitForDecisions,
   type ReservationAction,
 } from '../src/lib/review/store';
 
@@ -38,8 +47,16 @@ Agent (identyfikator: --agent codex|claude albo REVIEW_AGENT w .env):
   reserve <ID>                           rezerwuje ofertę na 15 min (ponowienie odnawia)
   add <ID> --cv plik.pdf --company … --title … [--location …] [--url …] [--summary …]
       [--change …]… [--risk …]…          dodaje CV do przeglądu (albo: add pakiet.json)
-  wait [--offer <ID>] [--timeout 1.5]    czeka na decyzję kandydatki (minuty), zwraca JSON
+      [--answer "Pytanie::Odpowiedź"]… [--cover-letter list.txt]   odpowiedzi i list do akceptacji
+  wait [--offer <ID>] [--timeout 1.5]    czeka na decyzje i odpowiedzi kandydatki (minuty)
   pending                                decyzje do przeniesienia do arkusza (bez czekania)
+  status                                 Twoje oferty i etap każdej z nich (praca partiami)
+  answer get "<pytanie>"                 najlepiej pasujące odpowiedzi z banku
+  answer set "<pytanie>" "<odpowiedź>"   zapisuje odpowiedź w banku
+  answer list                            cały bank odpowiedzi
+  ask "<pytanie>" [--offer <ID>] [--context …]  pytanie do kandydatki (odpowiada na stronie)
+  portal get <adres|domena>              notatki o portalu przed wejściem
+  portal note <domena> "<wskazówka>"     zapisuje wskazówkę po aplikacji
   ack <ID> [wersja]                      arkusz zaktualizowany
   start <ID>                             zgoda na wysyłkę (tylko zaakceptowane CV)
   sent | unclear <ID>                    wynik wysyłki: potwierdzona / niejasna
@@ -144,6 +161,8 @@ async function main() {
     const input = args[0].endsWith('.json')
       ? JSON.parse(await readFile(args[0], 'utf8'))
       : packageFromArgs(args, process.env.REVIEW_AGENT);
+    const letter = option(args, '--cover-letter');
+    if (letter) input.coverLetter = await readFile(letter, 'utf8');
     const item = await addPackage(backend, input);
     return print({ ok: true, offerId: item.offerId, version: latest(item)!.version });
   }
@@ -152,11 +171,38 @@ async function main() {
     // Default fits agent tools that stop commands after ~2 minutes; loop for longer waits.
     const minutes = Number(option(args, '--timeout') ?? 1.5);
     return print(
-      await waitForDecisions(backend, agent(), {
+      await waitForUpdates(backend, agent(), {
         timeoutMs: minutes * 60000,
         offerId: option(args, '--offer'),
       }),
     );
+  }
+  if (command === 'status') return print(await agentStatus(backend, agent()));
+  if (command === 'answer') {
+    const [sub, question, answer] = args;
+    if (sub === 'list') return print(await listAnswers(backend));
+    if (sub === 'get' && question) return print(await findAnswers(backend, question));
+    if (sub === 'set' && question && answer)
+      return print(await setAnswer(backend, question, answer, agent()));
+    throw new ReviewError(
+      'Użycie: answer get "<pytanie>" | answer set "<pytanie>" "<odpowiedź>" | answer list',
+    );
+  }
+  if (command === 'ask') {
+    if (!args[0] || args[0].startsWith('--')) throw new ReviewError('Podaj treść pytania');
+    return print(
+      await askQuestion(backend, args[0], agent(), {
+        offerId: option(args, '--offer'),
+        context: option(args, '--context'),
+      }),
+    );
+  }
+  if (command === 'portal') {
+    const [sub, target, note] = args;
+    if (sub === 'get' && target) return print(await portalNotes(backend, target));
+    if (sub === 'note' && target && note)
+      return print(await addPortalNote(backend, target, note, agent()));
+    throw new ReviewError('Użycie: portal get <adres> | portal note <domena> "<wskazówka>"');
   }
   if (command === 'ack') {
     if (!args[0]) throw new ReviewError('Podaj ID oferty');

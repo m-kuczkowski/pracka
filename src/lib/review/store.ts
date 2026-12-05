@@ -22,8 +22,12 @@ export type Version = {
   createdAt: string;
   /** What the agent changed compared with the original CV, shown to the candidate. */
   changes?: string[];
+  /** Planned form answers and cover letter, approved together with the CV. */
+  formAnswers?: FormAnswer[];
+  coverLetter?: string | null;
   decision: Decision | null;
 };
+export type FormAnswer = { question: string; answer: string };
 export type ReservationState = 'reserved' | 'prepared' | 'sending' | 'unclear' | 'sent';
 export type Reservation = {
   agent: Agent;
@@ -43,6 +47,8 @@ export type ReviewItem = {
   versions: Version[];
   reservation: Reservation | null;
   rev: number;
+  /** Knowledge records (answer bank, portal notes) share the store under `kv.*` IDs. */
+  kv?: { kind: string; key: string; value: unknown };
 };
 export class ReviewError extends Error {}
 
@@ -77,6 +83,15 @@ export const packageSchema = z
     summary: z.string().max(4000).default(''),
     risks: z.array(z.string().max(500)).max(30).default([]),
     changes: z.array(z.string().min(1).max(300)).max(10).default([]),
+    answers: z
+      .array(
+        z
+          .object({ question: z.string().min(1).max(500), answer: z.string().min(1).max(4000) })
+          .strict(),
+      )
+      .max(40)
+      .default([]),
+    coverLetter: z.string().max(8000).nullable().default(null),
     cv: z.string().min(1),
   })
   .strict();
@@ -120,6 +135,7 @@ async function mutate<T>(
   change: (item: ReviewItem, exists: boolean) => T,
 ): Promise<{ item: ReviewItem; result: T }> {
   offerIdSchema.parse(offerId);
+  if (offerId.startsWith('kv.')) throw new ReviewError('Identyfikator kv.* jest zarezerwowany');
   for (let attempt = 0; attempt < 8; attempt++) {
     const current = await backend.get(offerId);
     const item = structuredClone(current ?? blank(offerId));
@@ -212,10 +228,18 @@ export async function addPackage(backend: ReviewBackend, input: unknown): Promis
   await backend.putFile(pkg.offerId, file, bytes);
   const { item } = await mutate(backend, pkg.offerId, (item) => {
     if (check(item) !== version) throw new ReviewError('Inna wersja została dodana równocześnie');
-    const { cv: _cv, changes, ...meta } = pkg;
+    const { cv: _cv, changes, answers, coverLetter, ...meta } = pkg;
     void _cv;
     Object.assign(item, meta);
-    item.versions.push({ version, file, createdAt: now(), changes, decision: null });
+    item.versions.push({
+      version,
+      file,
+      createdAt: now(),
+      changes,
+      formAnswers: answers,
+      coverLetter,
+      decision: null,
+    });
     item.reservation = { agent: pkg.agent, state: 'prepared', updatedAt: now(), expiresAt: null };
   });
   return item;
