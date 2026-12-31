@@ -72,6 +72,8 @@ def create():
 def review(*args):
     if DATA != ROOT / ".data":
         sys.exit("Panel zapisuje dane tylko w .data tej kopii repozytorium; uruchom bez PRACKA_DATA.")
+    if not (ROOT / "node_modules").exists():
+        sys.exit("Najpierw uruchom: npm ci")
     r = subprocess.run(["npm", "run", "-s", "review", "--", *args], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         sys.exit(f"npm run review -- {' '.join(args[:2])}: {(r.stderr or r.stdout).strip()[-300:]}")
