@@ -22,3 +22,4 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 18. Główny agent, po kontroli średniego modelu i własnej, bo mały model może coś pominąć, a wysyłki nie da się cofnąć.
 19. Zatrzymuję się i niczego nie używam ani nie nadpisuję. Potrzebna jest osobna kopia repozytorium i rozdział 00.
 20. Z `.data/preferencje.md`; dla skryptów z `.data/szukanie.json`. Nie z przykładów w dokumentacji.
+21. Pytam osobę o wszystko z `.data/pytania.json`, niczego nie zgaduję, daję jej listę do sprawdzenia, potem `new_person.py bank`; te same wartości wpisuję do tabeli „Dane” w `form-guide.md`. `check` musi pokazać `GOTOWE`.

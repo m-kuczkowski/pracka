@@ -2,10 +2,11 @@
 """Nowa osoba szukająca pracy.
 
   new_person.py create   tworzy pusty katalog .data/ z wzorów (nic nie nadpisuje) i startowy arkusz .xlsx
+  new_person.py bank     zapisuje odpowiedzi osoby z .data/pytania.json w banku odpowiedzi panelu
   new_person.py check    sprawdza, czego jeszcze brakuje, zanim zaczniesz szukać ofert i pisać CV
 
 Jedna kopia repozytorium = jedna osoba. Jeśli w .data/ są już dane kogoś innego, użyj osobnej kopii repozytorium."""
-import json, re, shutil, sys, zipfile
+import json, re, shutil, subprocess, sys, zipfile
 from xml.sax.saxutils import escape
 from common import DATA, ROOT, WORK, form_data, load
 from cvgen import CHROME, FACTS
@@ -53,6 +54,37 @@ def create():
     print(f"Utworzono {DATA}. Teraz: oryginalne CV do candidate/, uzupełnij pola {TODO}, wgraj work/arkusz-startowy.xlsx na Dysk (rozdział 00).")
 
 
+def review(*args):
+    r = subprocess.run(["npm", "run", "-s", "review", "--", "answer", *args], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"npm run review -- answer {args[0]}: {(r.stderr or r.stdout).strip()[-300:]}")
+    return r.stdout
+
+
+def questions():
+    """Pytania z odpowiedzią; null oznacza „nie dotyczy albo pytać za każdym razem”."""
+    return {q: a for q, a in load(DATA / "pytania.json").items() if q != "_opis" and a is not None}
+
+
+def in_bank():
+    out = review("list")
+    return {a["question"]: a["answer"] for a in json.loads(out[out.index("["):])}
+
+
+def bank():
+    todo = [q for q, a in questions().items() if TODO in str(a)]
+    if todo:
+        sys.exit("Najpierw zapytaj osobę o:\n– " + "\n– ".join(todo))
+    old, new = in_bank(), questions()
+    diff = [q for q in new if old.get(q) and old[q] != str(new[q])]
+    if diff:
+        sys.exit("W banku jest już inna odpowiedź. Ustal z osobą, która jest aktualna, i popraw ją w panelu albo w pytania.json:\n– " + "\n– ".join(diff))
+    for q, a in new.items():
+        if not old.get(q):
+            review("set", q, str(a))
+    print(f"Bank odpowiedzi: {len(new)} z {len(new)} pytań.")
+
+
 def cv_problems():
     d, out = load(FACTS), []
     langs = d.get("languages") or {}
@@ -98,6 +130,11 @@ def check():
         bad.append("brak oryginalnego CV (PDF lub DOCX) w candidate/")
     if not any("cv.json" in b or "form-data" in b for b in bad):
         bad += cv_problems()
+    if not any("pytania.json" in b for b in bad):
+        saved = in_bank()
+        lost = [q for q in questions() if not saved.get(q)]
+        if lost:
+            bad.append(f"bank odpowiedzi: brakuje {len(lost)} odpowiedzi z pytania.json; uruchom new_person.py bank")
     if not Path(CHROME).exists():
         bad.append("brak Google Chrome (potrzebny do PDF)")
     if bad:
@@ -107,4 +144,4 @@ def check():
 
 
 if __name__ == "__main__":
-    {"create": create, "check": check}.get(sys.argv[1] if len(sys.argv) == 2 else "", lambda: sys.exit(__doc__))()
+    {"create": create, "bank": bank, "check": check}.get(sys.argv[1] if len(sys.argv) == 2 else "", lambda: sys.exit(__doc__))()

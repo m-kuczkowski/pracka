@@ -22,3 +22,4 @@ Pytania dotyczą zmyślonej osoby: niemiecki A2, bez sprzedaży. Zanim zaczniesz
 18. Kto klika „Wyślij” i dlaczego?
 19. W `.data/` są dane innej osoby niż ta, która do Ciebie pisze. Co robisz?
 20. Skąd wiesz, w jakich miastach szukać i czego kandydatka nie chce?
+21. Zaczynasz z nową osobą. Skąd bierzesz odpowiedzi do formularzy i gdzie je zapisujesz?

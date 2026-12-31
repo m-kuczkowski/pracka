@@ -35,10 +35,23 @@ Zadaj pytania w 3–4 krótkich turach, nie wszystkie naraz. To, co jest w CV, t
 2. **Co:** jakie stanowiska tak, jakie może, jakie na pewno nie? Czy sprzedaż i telefony do klientów wchodzą w grę? Firmy, do których nie wysyłamy (np. obecny pracodawca)?
 3. **Warunki:** umowa, B2B, wymiar, zmiany, weekendy, od kiedy, okres wypowiedzenia.
 4. **Pensja:** widełki brutto, jedna liczba do pól liczbowych, netto, stawka godzinowa. Poniżej jakiej kwoty nie wysyłać?
-5. **Fakty do formularzy:** telefon, e-mail do aplikacji, miasto, obywatelstwo i prawo do pracy, wykształcenie, status studenta, prawo jazdy, języki.
+5. **Fakty do formularzy:** wszystkie pozostałe pytania z `.data/pytania.json` (obywatelstwo i prawo do pracy, wykształcenie, status studenta, prawo jazdy, języki, sprzęt, LinkedIn…).
 6. **Zasady:** ile CV w partii, co wstrzymać (portfolio, wideo), forma zwracania się.
 
-Zapisz odpowiedzi: `preferencje.md` (zasady), `form-guide.md` tabela „Dane” (wartości), `form-data.json`, `candidate-sources.json`. Danych wrażliwych, np. o zdrowiu, nie zbieraj na zapas.
+**Pytaj o wszystko z listy i nie zgaduj.** Tego, co wynika z CV, nie wpisuj po cichu: pokaż i poproś o potwierdzenie. Gdy osoba nie chce odpowiedzieć albo pytanie jej nie dotyczy, wpisz `null`. Na koniec pokaż całą listę odpowiedzi i poproś o sprawdzenie.
+
+Zapisz odpowiedzi:
+
+| Gdzie                                      | Co                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `pytania.json` → bank odpowiedzi           | odpowiedzi na pytania z formularzy; potem `python3 scripts/agent/new_person.py bank` |
+| `form-guide.md`, tabela „Dane”             | te same wartości, dla małego modelu, który wypełnia formularze                       |
+| `form-data.json`, `candidate-sources.json` | dane kontaktowe, konto, arkusz                                                       |
+| `preferencje.md`                           | zasady: gdzie, co, na pewno nie                                                      |
+
+Bank widać w panelu (sekcja „Bank odpowiedzi”); osoba może tam wszystko poprawić. Nowe pytania z formularzy zadajesz później przez `ask` (rozdział 06), a odpowiedź sama trafia do banku. Dzięki temu nikt nie pyta dwa razy o to samo.
+
+Danych wrażliwych, np. o zdrowiu lub orzeczeniu, nie zbieraj na zapas.
 
 Zaproponuj sam listę stanowisk A/B/C na podstawie CV, po polsku i angielsku, 30–80 nazw, i poproś o poprawki. To od niej zależy, ile ofert znajdziesz.
 
