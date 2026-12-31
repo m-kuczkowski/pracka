@@ -51,7 +51,7 @@ export async function init(o: InitOptions): Promise<boolean> {
   await selfTest(backend, o.log);
   if (o.service && process.platform === 'darwin') await o.installService();
   o.log(
-    `Gotowe. Agent ${o.env.REVIEW_AGENT} może pracować według docs/handover; strona przeglądu: http://127.0.0.1:${o.env.REVIEW_PORT ?? 4319}/`,
+    `Gotowe. Agent ${o.env.REVIEW_AGENT} może pracować według docs/handover; strona przeglądu: http://127.0.0.1:${o.env.REVIEW_PORT ?? 4319}/${o.service ? '' : ' (usługa niezainstalowana: uruchom `npm run review`)'}`,
   );
   return true;
 }

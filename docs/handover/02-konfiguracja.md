@@ -9,6 +9,8 @@
 
 ## Instalacja (wykonuje agent)
 
+`npm run review -- init --agent claude` instaluje na macOS stałą usługę panelu. `--no-service` ją pomija: dla ćwiczeń i drugiej kopii na tym samym komputerze. Projekt jest sprawdzany na Node 24; na nowszym npm może pokazać ostrzeżenie `EBADENGINE`, które nie przeszkadza.
+
 Ten rozdział przenosi pracę **tej samej** osoby na inny komputer. Dla nowej osoby ZIP nie istnieje: idź do rozdziału [00](00-nowa-osoba.md).
 
 ```bash

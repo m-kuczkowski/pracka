@@ -17,6 +17,10 @@ number = max([int(v["A"][-3:]) for v in sheet.values() if str(v.get("A", "")).st
 links = " ".join(str(v.get(c) or "") for v in sheet.values() for c in "GQR")
 norm = lambda v: (re.sub(r"\W", "", str(v.get("D") or "").lower())[:12], re.sub(r"\W", "", str(v.get("C") or "").lower())[:25])
 seen = {norm(v): v["A"] for v in sheet.values() if v.get("A")}
+firms = {}
+for v in sheet.values():
+    if v.get("A") and len(norm(v)[0]) > 2:
+        firms.setdefault(norm(v)[0], []).append(f"{v['A']} {v.get('C', '')} [{v.get('L', '')}]")
 rows, ids = [], []
 for v in new:
     for c in "CDEG":
@@ -28,6 +32,8 @@ for v in new:
         continue
     if norm(v) in seen:
         print(f"UWAGA, ta sama firma i stanowisko co {seen[norm(v)]}, porównaj ogłoszenia:", v["D"], "|", v["C"])
+    elif norm(v)[0] in firms:
+        print(f"Ta firma jest już w arkuszu, sprawdź, czy to nie ta sama oferta: {v['D']} | {v['C']} ←", "; ".join(firms[norm(v)[0]][:6]))
     number += 1
     r = {"H": "Nie podano", "L": "Nowa", "M": today, "O": "Aktywna", **v, "A": f"{prefix}{number:03d}", "B": today}
     seen[norm(v)] = r["A"]

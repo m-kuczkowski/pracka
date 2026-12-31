@@ -77,7 +77,7 @@ python3 scripts/agent/sheet.py read latest "Znalezione oferty" .data/work/zn-prz
 python3 scripts/agent/sheet.py read latest "Aplikacje" .data/work/ap-przed.json
 ```
 
-`latest` bierze najnowszy eksport zapisany przez Claude Code, także z innej sesji. Skrypt wypisuje plik i godzinę: sprawdź, że to eksport sprzed chwili. W innym agencie podaj ścieżkę pliku. JSON ma postać `{"numer wiersza": {"A": "OF-…", "C": "…"}}`. Daty są liczbami seryjnymi (46384.0 = 2026-12-28); skrypty przeliczają je same.
+`latest` bierze najnowszy eksport zapisany przez Claude Code, także z innej sesji. Skrypt wypisuje plik i godzinę: sprawdź, że to eksport sprzed chwili. Gdy pracuje kilka sesji albo inny agent, zawsze podaj ścieżkę pliku zamiast `latest`. JSON ma postać `{"numer wiersza": {"A": "OF-…", "C": "…"}}`. Daty są liczbami seryjnymi (46384.0 = 2026-12-28); skrypty przeliczają je same.
 
 ## Edycja krok po kroku
 

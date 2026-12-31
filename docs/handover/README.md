@@ -78,3 +78,7 @@ Uruchamiaj z katalogu głównego repo. Większość skryptów bez argumentów po
 | `scripts/agent/review_many.py`                               | `reserve`, `ack`, `start`, `sent` dla wielu ofert                        |
 | `scripts/agent/applied_rows.py`                              | wiersze „Aplikacje”, zmiany statusów, rejestr                            |
 | `scripts/agent/pack_private.py`                              | ZIP z prywatnymi danymi na inny komputer                                 |
+
+## Tylko ćwiczenie
+
+Gdy polecenie brzmi „test” albo arkusz jest tylko do odczytu: zrób oferty i CV w osobnej kopii repozytorium, a panel, arkusz i portale zostaw bez zmian. `new_rows.py` nada numery tymczasowe, a `cv_add.py … --dry-run` sprawdzi pakiet bez dodawania. Przed prawdziwą pracą zrób świeży eksport i nadaj numery od nowa. `cv_build.py` dopisuje tymczasowe numery do `.data/work/meta_all.json`, dlatego nie ćwicz w kopii, w której pracujesz naprawdę.

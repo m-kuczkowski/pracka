@@ -14,7 +14,7 @@ Portal blokuje pobieranie spoza przeglądarki, więc czytaj go skryptem w karcie
 2. `javascript_tool` z wynikiem polecenia `python3 scripts/agent/search_portals.py js`. Zwraca `started` i pracuje w tle, strona co 2,2 s, kolejno dla list z `szukanie.json`.
 3. Co 20–30 s odczytuj `[ND, NL.slice(-3), Object.keys(N).length]`. `ND` równe 1 oznacza koniec. Pełny przebieg trwa kilka minut; w tym czasie pracuj w innej karcie.
 4. Odfiltruj oferty już znane. Wstrzyknij listę numerów z arkusza lub porównaj lokalnie: numer to 10 cyfr po `,oferta,`.
-5. Odczytuj wyniki partiami, bo długi wynik jest ucinany: `Object.entries(N).slice(0,60).map(([i,v])=>[i,v.t,v.c,v.e,v.s||'',v.q,v.src].join('|'))`.
+5. Odczytuj wyniki partiami, bo długi wynik jest ucinany (w Chrome zwykle po 1000 znaków, listy po 100 pozycjach; zwracaj wtedy mniejsze kawałki, aż masz całość): `Object.entries(N).slice(0,60).map(([i,v])=>[i,v.t,v.c,v.e,v.s||'',v.q,v.src].join('|'))`.
 
 Pola: `t` stanowisko, `c` firma, `s` pensja, `e` termin, `q` szybka aplikacja, `u` link, `ty` umowa, `l` miejsce, `src` litera listy z `szukanie.json`.
 
@@ -24,7 +24,7 @@ Szczegóły wybranych ofert: `pracuj-details.js`; wpisz numery w tablicy na pocz
 // obowiązki i wymagania jednej oferty
 const x = DT['1000000000'].x;
 const a = x.search(/Twój zakres obowiązków|Your responsibilities/);
-x.slice(a, a + 1800);
+x.slice(a, a + 950); // powtarzaj z a += 950 do końca tekstu
 ```
 
 ## Pozostałe portale
@@ -48,6 +48,10 @@ Oferty firm zagranicznych (Ashby, Greenhouse, Workable, Lever, Breezy, SmartRecr
 Indeed i LinkedIn wymagają logowania lub CAPTCHA. Nie obchodź ich; wpisz „Brak potwierdzenia aktualności…”.
 
 ## Powtórzenia
+
+Wyszukiwarka porównuje tylko linki. Ta sama oferta na innym portalu, w innym mieście albo wystawiona ponownie wygląda więc jak nowa. `new_rows.py` wypisuje oferty tej samej firmy z arkusza: porównaj je i sprawdź rejestr wysłanych, zanim zrobisz CV.
+
+Sprawdź osobno to, czego filtr nie wychwytuje: inne miasto, praca hybrydowa na liście zdalnych, sprzedaż ukryta w obowiązkach, tytuł programu lub dopisek ograniczający grupę kandydatów. Gdy portal pokazuje dwa terminy, wpisz wcześniejszy.
 
 Ta sama oferta bywa na kilku portalach i pod nowym numerem. Porównaj: numer w linku, potem firmę + stanowisko + miejsce, potem treść. Jeśli to ta sama oferta, dopisz drugi link w Q. Jeśli firma ogłosiła tę samą rolę ponownie po wysłanej aplikacji, sprawdź `sent-applications.md` i zapytaj kandydatkę.
 

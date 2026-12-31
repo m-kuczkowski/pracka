@@ -1,6 +1,6 @@
 """CV i list motywacyjny z faktów w .data/candidate/cv.json (wzór: docs/handover/szablony/nowa-osoba/cv.json).
 Używany przez cv_build.py i cv_letter.py. Układ jest wspólny, fakty należą do jednej osoby."""
-import base64, html, os, re, subprocess, tempfile
+import base64, html, os, re, shutil, subprocess, tempfile
 from pathlib import Path
 from common import DATA, load
 
@@ -99,8 +99,16 @@ def pdf(source, out):
     """HTML → PDF w Chrome; zwraca liczbę stron (0 = plik nie powstał)."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.unlink(missing_ok=True)
-    with tempfile.TemporaryDirectory() as profile:
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer",
-                        f"--print-to-pdf={out}", f"file://{Path(source).resolve()}"], capture_output=True, timeout=60)
+    for _ in range(2):  # Chrome czasem nie kończy pracy; druga próba wystarcza
+        out.unlink(missing_ok=True)
+        profile = tempfile.mkdtemp()
+        try:
+            subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer",
+                            f"--print-to-pdf={out}", f"file://{Path(source).resolve()}"], capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
+        finally:
+            shutil.rmtree(profile, ignore_errors=True)
+        if out.exists() and b"%%EOF" in out.read_bytes()[-64:]:
+            break
     return max([int(x) for x in re.findall(rb"/Count (\d+)", out.read_bytes())] or [0]) if out.exists() else 0
