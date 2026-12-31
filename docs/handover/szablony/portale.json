@@ -23,7 +23,8 @@
   "erecruiter.pl": [
     "Pola wyboru i listy klikaj myszą; skrypt zaznacza je niewidocznie i nie przechodzą walidacji. Wynagrodzenie bywa tylko liczbą",
     "CV z poprzedniej aplikacji bywa podstawione: „Zmień plik”, potem sprawdź nazwę",
-    "Zgody bez gwiazdki (przyszłe rekrutacje, marketing) są dobrowolne. Sukces: „Dziękujemy za wypełnienie formularza”"
+    "Zgody bez gwiazdki (przyszłe rekrutacje, marketing) są dobrowolne. Sukces: „Dziękujemy za wypełnienie formularza”",
+    "Po Wyślij bywa propozycja Konta Kandydata: „Nie, dziękuję”; potem strona z podziękowaniem. Stary formularz ma dodatkowe wskazówki: portal get system.erecruiter.pl"
   ],
   "system.erecruiter.pl": [
     "Stary formularz: podstawione CV usuń prawdziwym kliknięciem „Usuń”, potem wgraj plik (dodaje się sam). Wgranie CV i wybór kraju przeładowują stronę: najpierw one, potem reszta pól",

@@ -2,6 +2,12 @@
 
 Panel `http://127.0.0.1:4319` pokazuje kandydatce CV, listę zmian, ryzyka i odpowiedzi do formularza. Ona wybiera „Akceptuj”, „Popraw…” albo „Nie wysyłaj”. **Bez „Akceptuj” nic nie wychodzi.**
 
+## Druga kopia panelu na tym samym komputerze
+
+Każda kopia repozytorium ma własne dane w `.data/review/`. Gdy port 4319 zajmuje inna kopia, uruchom swój panel w tle: `npm run review -- serve --port 4320 --no-open` i podaj kandydatce ten adres.
+
+Jednej osoby nie prowadź na stałe w dwóch kopiach: druga nie wie, co wysłała pierwsza. Jeśli coś wyszło z kopii testowej, przenieś do głównej od razu, gdy nikt na nich nie pracuje: folder `.data/review/<ID>`, plik CV z `.data/cv/`, wiersz z `sent-applications.md` i wiersz z tabeli „CV do ofert” w `form-guide.md`. Potem `start <ID>` w głównej kopii musi odmówić (`state:sent`).
+
 ## Dodanie partii
 
 Oferta musi już być w arkuszu.
@@ -42,7 +48,7 @@ npm run -s review -- pending
 npm run -s review -- wait --timeout 0.1
 ```
 
-`pending` daje decyzje, `wait` także odpowiedzi na pytania (`answers`). **Każda odpowiedź przychodzi przez `wait` tylko raz**; zapisz ją od razu. Później znajdziesz ją przez `answer list`.
+`pending` daje decyzje, `wait` także odpowiedzi na pytania (`answers`). **Każda odpowiedź przychodzi przez `wait` tylko raz**; zapisz ją od razu. Także `wait --offer <ID>` oddaje odpowiedzi do **innych** ofert, więc zawsze przeczytaj całą listę `answers`. Później znajdziesz ją przez `answer list`.
 
 Sprawdź też, które CV nie mają decyzji, i powiedz o nich. Nie wysyłaj ich.
 

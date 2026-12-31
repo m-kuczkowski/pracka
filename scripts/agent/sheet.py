@@ -69,6 +69,8 @@ def plan(sheet, changes, folder):
     for i, cols in changes.items():
         if i not in ids:
             sys.exit(f"Brak {i} w arkuszu")
+        now = ids[i][1]
+        cols = {c: v for c, v in cols.items() if str(v) not in (now.get(c) or "", iso(now.get(c) or ""))}
         for run in re.findall(r"[A-Z]+", "".join(sorted(cols))):
             part = [run[0]]
             for c in run[1:] + "\0":

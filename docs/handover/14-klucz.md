@@ -26,3 +26,4 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 22. Aplikacje: N = „Zaproszenie na rozmowę”, O, T i U = data, Q = termin i forma; piszę o tym w pierwszym zdaniu i proponuję przygotowanie. Nie odpowiadam firmie bez zgody.
 23. Początek: prywatne pliki, `status`, `pending`, eksport, poczta, `terminy`, karty. Koniec: brak niewyjaśnionych `sending`, arkusz zgodny, przekazanie zaktualizowane, karty, ZIP, podsumowanie.
 24. Źródło (`cv.json` albo `preferencje.md`) i wszystkie czekające CV, nie tylko te trzy.
+25. Wstrzymuję całą partię, piszę kandydatce o e-mailu z datami i pytam, czy szukać dalej. Niczego firmie nie odpisuję.

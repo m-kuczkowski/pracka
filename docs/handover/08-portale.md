@@ -18,6 +18,7 @@ Najnowsze wskazówki są w panelu: `npm run -s review -- portal get <adres>`. Ws
 - CV bywa wstawione z poprzedniej aplikacji: „Zmień plik”.
 - Listy „Wybierz” to przyciski z opcjami; klikaj myszą. Checkboxy też klikaj myszą, skrypt zaznacza je niewidocznie.
 - Starsza wersja miewa obowiązkowe pytanie o akceptację widełek.
+- Po „Wyślij” może się pojawić propozycja Konta Kandydata: „Nie, dziękuję”. Dopiero potem jest strona z podziękowaniem.
 - Sukces: „Dziękujemy za wypełnienie formularza”.
 
 ## OLX

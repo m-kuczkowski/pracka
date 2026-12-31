@@ -15,11 +15,12 @@ Gdy subagenty nie są dostępne albo zabronione, główny agent wypełnia, a pot
 ## Przed partią
 
 1. Decyzje odebrane, arkusz zmieniony, `ack` wykonane (rozdział 06).
-2. Wstrzymaj oferty z portfolio. Sprawdź terminy; najpilniejsze idą pierwsze.
-3. `npm run -s review -- portal get <adres>` dla każdego portalu w partii.
-4. Sprawdź w `sent-applications.md`, czy ta firma nie dostała już CV na to samo stanowisko.
-5. Zbierz zgody potrzebne na całą partię i zapytaj raz: usuwanie wysłanych CV z pracuj.pl, regulaminy (z nazwami portali i firm), treść e-maili.
-6. Podziel oferty: pracuj.pl · OLX · formularze firm bez konta · e-mail · wymagające konta (tylko oznacz).
+2. **Sprawdź pocztę** (rozdział [15](15-po-wyslaniu.md)). Gdy jest wiadomość o zatrudnieniu, umowie lub badaniach, wstrzymaj całą partię i zapytaj kandydatkę, czy wysyłać dalej. W teście agent zauważył taki e-mail dopiero po wysłaniu CV do innej firmy.
+3. Wstrzymaj oferty z portfolio. Sprawdź terminy; najpilniejsze idą pierwsze.
+4. `npm run -s review -- portal get <adres>` dla każdego portalu w partii.
+5. Sprawdź w `sent-applications.md`, czy ta firma nie dostała już CV na to samo stanowisko.
+6. Zbierz zgody potrzebne na całą partię i zapytaj raz: usuwanie wysłanych CV z pracuj.pl, regulaminy (z nazwami portali i firm), treść e-maili.
+7. Podziel oferty: pracuj.pl · OLX · formularze firm bez konta · e-mail · wymagające konta (tylko oznacz).
 
 ## Jedna oferta na pracuj.pl
 
@@ -84,6 +85,8 @@ python3 scripts/agent/review_many.py sent 20260105-004
 - **Dwa pola plików**: CV do „Resume/CV”, nie do „Autofill” ani „Dodatkowe pliki”.
 - **Ukryta zaznaczona zgoda**: wypisz stan wszystkich checkboxów skryptem, nie ufaj zrzutowi.
 - **Pensja**: część pól przyjmuje tylko liczbę. Użyj „jednej liczby” z tabeli Dane. Gdy maksimum w ogłoszeniu jest niższe niż oczekiwania z tabeli, zapytaj.
+- **Przedziały pensji**: gdy oczekiwania obejmują dwa przedziały z listy (np. 6–8 tys., a lista ma 6–7 i 7–8), wybierz ten, w którym zaczynają się oczekiwania, i pokaż wybór w pakiecie. Taka odpowiedź trafia po akceptacji do banku, ale dotyczy tylko tego formularza: nie używaj jej jako ogólnych oczekiwań.
+- **Brak pola zgody**: czasem samo „Wyślij” oznacza zgodę na przetwarzanie danych w tej rekrutacji. Osobne pytanie nie jest potrzebne, bo kandydatka zaakceptowała wysyłkę. Zapytaj, gdy tekst obejmuje też przyszłe rekrutacje, przekazanie danych innym firmom albo regulamin konta.
 
 ## Wynik wysyłki
 

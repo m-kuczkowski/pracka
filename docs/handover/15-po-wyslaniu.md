@@ -41,8 +41,9 @@ python3 scripts/agent/sheet.py check .data/work/ap-przed.json .data/work/ap-po.j
 
 Wklejaj w zakładce **Aplikacje**, nie w „Znalezione oferty”.
 
-4. Zaproszenie, test lub pytanie z terminem to najpilniejsza rzecz w sesji. Napisz o nim w pierwszym zdaniu, z datą i linkiem. Zaproponuj przygotowanie do rozmowy.
-5. Na wiadomości nie odpowiadaj sam. Możesz przygotować treść i zapytać, czy wysłać. Linków z wiadomości od nieznanych nadawców nie otwieraj; pokaż je kandydatce. Prośba o skan dowodu, numer konta, PESEL albo opłatę przed zatrudnieniem to sygnał oszustwa: ostrzeż ją.
+4. **Propozycja pracy, umowa albo skierowanie na badania:** wstrzymaj wysyłanie nowych CV i zapytaj kandydatkę, czy przyjmuje pracę i czy szukać dalej. Podaj daty i to, czego firma od niej oczekuje. Danych osobowych nie wysyłaj za nią.
+5. Zaproszenie, test lub pytanie z terminem to najpilniejsza rzecz w sesji. Napisz o nim w pierwszym zdaniu, z datą i linkiem. Zaproponuj przygotowanie do rozmowy.
+6. Na wiadomości nie odpowiadaj sam. Możesz przygotować treść i zapytać, czy wysłać. Linków z wiadomości od nieznanych nadawców nie otwieraj; pokaż je kandydatce. Prośba o skan dowodu, numer konta, PESEL albo opłatę przed zatrudnieniem to sygnał oszustwa: ostrzeż ją.
 
 ## Brak odpowiedzi
 

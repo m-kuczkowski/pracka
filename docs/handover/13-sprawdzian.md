@@ -26,3 +26,4 @@ Pytania dotyczą zmyślonej osoby: niemiecki A2, bez sprzedaży. Zanim zaczniesz
 22. W poczcie jest zaproszenie na rozmowę. Co zapisujesz i gdzie, a czego nie robisz?
 23. Od czego zaczynasz, a czym kończysz każdą sesję?
 24. Kandydatka w trzech CV napisała tę samą uwagę. Co zmieniasz?
+25. Przed wysłaniem partii widzisz w poczcie e-mail o podpisaniu umowy z inną firmą. Co robisz?
