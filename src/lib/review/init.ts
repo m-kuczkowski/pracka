@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { agentSchema, ReviewError } from './store';
-import { discoverWorkspace, reviewBackend, setupSupabase } from './backend';
+import { reviewBackend } from './backend';
 import { selfTest } from './selftest';
 import { ensureEnvFile, readEnvFile, setEnvValues } from './envfile';
 
@@ -16,8 +16,7 @@ export type InitOptions = {
 };
 
 /**
- * One-command setup an agent can run on a new computer. Stops with a clear request when the
- * user has to provide Supabase keys; never prints secret values.
+ * One-command setup an agent can run on a new computer. Needs no keys or network.
  */
 export async function init(o: InitOptions): Promise<boolean> {
   const envPath = path.join(o.cwd, '.env');
@@ -42,36 +41,17 @@ export async function init(o: InitOptions): Promise<boolean> {
       'Podaj identyfikator agenta: npm run review -- init --agent codex|claude',
     );
 
-  const missing = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !o.env[k]);
-  if (missing.length) {
-    o.log('STOP — potrzebne dane od użytkownika. Poproś o wpisanie do pliku .env (nie do czatu):');
-    if (missing.includes('SUPABASE_URL'))
-      o.log('  SUPABASE_URL — Supabase: Connect lub Project Settings → Data API → Project URL');
-    if (missing.includes('SUPABASE_SERVICE_ROLE_KEY'))
-      o.log(
-        '  SUPABASE_SERVICE_ROLE_KEY — Supabase: Project Settings → API Keys → Secret key (sb_secret_…)',
-      );
-    o.log('Te same wartości co na drugim komputerze. Potem uruchom init ponownie.');
-    return false;
-  }
-
-  if (!o.env.WORKSPACE_ID) {
-    const ws = await discoverWorkspace(o.env);
-    await write({ WORKSPACE_ID: ws.id });
+  const { backend, label } = reviewBackend(o.env, o.cwd);
+  const items = await backend.list();
+  o.log(`Dane panelu: ${label} (wpisów: ${items.length}).`);
+  if (!items.length)
     o.log(
-      ws.created
-        ? 'Pierwszy komputer: utworzono nowy WORKSPACE_ID.'
-        : 'Użyto wspólnego WORKSPACE_ID z Supabase.',
+      'UWAGA: panel jest pusty. Jeśli praca trwała na innym komputerze, najpierw rozpakuj prywatny ZIP w katalogu repozytorium, żeby nie wysłać ofert drugi raz.',
     );
-  }
-
-  const setup = await setupSupabase(o.env);
-  setup.lines.forEach(o.log);
-  if (!setup.ok) return false;
-  await selfTest(reviewBackend(o.env).backend, o.log);
+  await selfTest(backend, o.log);
   if (o.service && process.platform === 'darwin') await o.installService();
   o.log(
-    `Gotowe. Agent ${o.env.REVIEW_AGENT} może pracować według docs/agents.md; strona przeglądu: http://127.0.0.1:${o.env.REVIEW_PORT ?? 4319}/`,
+    `Gotowe. Agent ${o.env.REVIEW_AGENT} może pracować według docs/handover; strona przeglądu: http://127.0.0.1:${o.env.REVIEW_PORT ?? 4319}/`,
   );
   return true;
 }

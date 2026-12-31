@@ -14,8 +14,8 @@ git clone https://github.com/m-kuczkowski/pracka.git && cd pracka && npm ci
 ```
 
 1. Rozpakuj prywatny ZIP w katalogu repo: `unzip pracka-prywatne-RRRR-MM-DD.zip`. Powstanie `.data/`. ZIP przekazuje użytkownik bezpieczną drogą, nigdy przez GitHub.
-2. Użytkownik sam wpisuje klucze Supabase do `.env`. Nie proś o nie na czacie i nie wyświetlaj pliku.
-3. `npm run review -- init --agent claude` (albo `codex`). Oczekiwany koniec: `Gotowe.`
+2. Żadne klucze nie są potrzebne: panel działa na plikach w `.data/review/`, bez bazy danych i bez sieci.
+3. `npm run review -- init --agent claude` (albo `codex`). Oczekiwany wynik: liczba wpisów w panelu większa od zera i na końcu `Gotowe.` Pusty panel oznacza, że ZIP nie został rozpakowany; nie zaczynaj wtedy pracy.
 4. Panel działa pod `http://127.0.0.1:4319`. Gdy `install` zgłosi `Bootstrap failed: 5`, użyj:
 
 ```bash
@@ -39,11 +39,12 @@ Identyfikator agenta ma znaczenie: ofertę zarezerwowaną jako `claude` może wy
 | `accounts.md` | gdzie i jak się logować (bez haseł) |
 | `tools/cvgen*.py` | generatory CV z faktami: polski, angielski, szwajcarski (DE/EN + list) |
 | `cv/` | gotowe PDF; `cv/build/<partia>/` pliki źródłowe partii |
+| `review/` | dane panelu: oferty, wersje CV, decyzje, bank odpowiedzi, pytania, notatki o portalach. **Nie edytuj ręcznie**, używaj `npm run review` |
 | `work/` | pliki robocze: eksporty, bloki do wklejenia, `meta_all.json`, `sentlog.txt` |
 
-Panel, decyzje, bank odpowiedzi, pytania i notatki o portalach są w Supabase, więc nowy komputer widzi je od razu.
+Wszystko jest na jednym komputerze; nic nie synchronizuje się samo. Pracuj tylko na jednym komputerze naraz. Przed przeniesieniem zrób nowy ZIP, a po przeniesieniu nie używaj już starego. Zrób ZIP także po każdej większej partii: to jedyna kopia zapasowa panelu.
 
-`python3 scripts/agent/pack_private.py` tworzy ZIP. Z opcją `--with-cvs` dołącza też wszystkie PDF; są potrzebne do wysłania ofert już zaakceptowanych, a jeszcze niewysłanych. ZIP nie zawiera `.env`.
+`python3 scripts/agent/pack_private.py` tworzy ZIP z całym panelem oraz z CV ofert, które nie zostały jeszcze wysłane. Z opcją `--with-cvs` dołącza też wszystkie wysłane CV (razem ok. 250 MB). ZIP nie zawiera `.env`.
 
 ## Odpowiedniki narzędzi
 

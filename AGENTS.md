@@ -14,4 +14,4 @@ Przed pierwszą pracą przeczytaj w całości [docs/handover/README.md](docs/han
 
 Repozytorium jest publiczne: danych kandydatki i plików z `.data/` nigdy tu nie zapisuj.
 
-Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Jeśli `init` zgłosi `STOP`, poproś użytkownika o wpisanie kluczy Supabase do pliku `.env` — nigdy do czatu.
+Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Najpierw rozpakuj prywatny ZIP w katalogu repozytorium. Klucze ani baza danych nie są potrzebne; panel działa lokalnie.

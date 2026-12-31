@@ -335,7 +335,7 @@ export async function cvFile(backend: ReviewBackend, offerId: string, version: n
   return bytes && { bytes, pdf: v.file.endsWith('.pdf') };
 }
 
-/** Single-computer backend (tests and offline use); a directory lock serialises writes. */
+/** Local storage in .data/review; a directory lock serialises writes. */
 export class FileBackend implements ReviewBackend {
   constructor(private root: string) {}
   private dir(id: string) {

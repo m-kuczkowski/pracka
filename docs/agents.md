@@ -40,7 +40,7 @@ Od 23.12.2026 pracuje jeden agent i zarządza całym arkuszem; `reserve` nadal j
 
 ## Aplikowanie
 
-Polecenia `npm run review -- …` są wspólne dla obu komputerów: rezerwacje, CV, decyzje, bank odpowiedzi i notatki o portalach zapisują się w Supabase. Każde polecenie zwraca JSON; odmowa ma `"ok": false` i kod wyjścia różny od zera.
+Polecenia `npm run review -- …` zapisują rezerwacje, CV, decyzje, bank odpowiedzi i notatki o portalach lokalnie, w `.data/review/`. Nie potrzebują kluczy ani sieci. Każde polecenie zwraca JSON; odmowa ma `"ok": false` i kod wyjścia różny od zera.
 
 ### Praca partiami
 
@@ -63,7 +63,7 @@ Na początku każdej sesji wykonaj `status`: pokazuje, co jest w toku, w tym ofe
    - Odpowiedzi opisowe (np. „Dlaczego chcesz u nas pracować?”) i list motywacyjny pisz na podstawie faktów z CV.
 4. Przekaż pakiet do przeglądu (`add` z `--answer` dla przygotowanych odpowiedzi i `--cover-letter`, jeśli list jest wymagany; sekcja „Przegląd CV”) i ustaw „Oczekuje na zatwierdzenie”. Przejdź do następnej oferty. Od tej chwili rezerwacja jest trwała do decyzji. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`.
 5. Po akceptacji i aktualizacji arkusza przygotuj wysyłkę:
-   - Przed otwarciem portalu wykonaj `portal get <adres oferty>` i skorzystaj ze wskazówek drugiego agenta (logowanie, położenie przycisku „Aplikuj”, kroki formularza, pułapki).
+   - Przed otwarciem portalu wykonaj `portal get <adres oferty>` i skorzystaj z zapisanych wskazówek (logowanie, położenie przycisku „Aplikuj”, kroki formularza, pułapki).
    - Wypełnij formularz zatwierdzonymi odpowiedziami z pakietu i bankiem (`answer get`), a następnie załącz dokładnie zatwierdzony plik.
    - Pytanie spoza pakietu i banku: przy danych faktograficznych (np. data, liczba lat doświadczenia) wykonaj `ask` i wróć do oferty po odpowiedzi. Pytania opisowe uzupełniaj na podstawie faktów z CV.
 
@@ -78,7 +78,7 @@ Na początku każdej sesji wykonaj `status`: pokazuje, co jest w toku, w tym ofe
 
 ## Bank odpowiedzi
 
-Bank zawiera dane do formularzy i odpowiedzi na pytania rekrutacyjne. Jest wspólny dla obu agentów, a kandydatka uzupełnia go i poprawia na stronie przeglądu (sekcje „Dane do formularzy” i „Bank odpowiedzi”). Źródła wpisów:
+Bank zawiera dane do formularzy i odpowiedzi na pytania rekrutacyjne. Kandydatka uzupełnia go i poprawia na stronie przeglądu (sekcje „Dane do formularzy” i „Bank odpowiedzi”). Źródła wpisów:
 
 - kandydatka (odpowiedzi na pytania z `ask` i dane podstawowe: kontakt, miasto, dostępność, okres wypowiedzenia, oczekiwania finansowe, języki, zgody);
 - odpowiedzi z pakietów zaakceptowanych razem z CV;
@@ -88,7 +88,7 @@ Bank zawiera dane do formularzy i odpowiedzi na pytania rekrutacyjne. Jest wspó
 
 ## Przegląd CV
 
-Kandydatka zatwierdza każde dopasowane CV na stronie `http://127.0.0.1:4319`. Strona działa jako usługa macOS (`npm run review -- install`), więc jest dostępna stale, także po zakończeniu sesji agenta. Bez usługi uruchom ją przez `npm run review`. Oba komputery pokazują te same CV od obu agentów. Nowe CV wywołuje powiadomienie macOS z dźwiękiem. Strona działa tylko lokalnie, bez logowania i bez dostępu do arkusza; arkusz aktualizuje agent.
+Kandydatka zatwierdza każde dopasowane CV na stronie `http://127.0.0.1:4319`. Strona działa jako usługa macOS (`npm run review -- install`), więc jest dostępna stale, także po zakończeniu sesji agenta. Bez usługi uruchom ją przez `npm run review`. Nowe CV wywołuje powiadomienie macOS z dźwiękiem. Strona działa tylko lokalnie, bez logowania i bez dostępu do arkusza; arkusz aktualizuje agent.
 
 1. Dodaj pakiet: `npm run review -- add <ID> --cv <plik.pdf> --company "…" --title "…" [--location "…"] [--url "https://…"] [--summary "dlaczego pasuje"] [--change "…"]… [--risk "…"]… [--answer "Pytanie::Odpowiedź"]… [--cover-letter list.txt]`. Kandydatka widzi CV, listę zmian, odpowiedzi do formularza i list motywacyjny i zatwierdza wszystko jedną decyzją. Plik CV (PDF z podglądem albo DOCX, do 3 MB) trzymaj poza repozytorium, np. w `.data/`. `add` wymaga aktywnej rezerwacji tej oferty. Zawsze podaj 3–5 punktów `--change`, aby kandydatka wiedziała, co sprawdzić.
 2. Strona pokazuje kolejkę od najstarszego CV. Kandydatka wybiera „Akceptuj”, „Popraw…” (opis jest wymagany; dostępne są gotowe uwagi do kliknięcia) albo „Nie wysyłaj” (powód opcjonalny). Skróty `A`, `P` i `N` działają na pierwsze CV w kolejce. Agent nie musi otwierać przeglądarki; jeśli usługa nie jest zainstalowana, uruchom `npm run review` w tle.
@@ -104,25 +104,23 @@ Każda oferta należy do agenta, który ją zarezerwował. Nowa wersja CV jest m
 
 ## Konfiguracja komputera (wykonuje agent)
 
-Wykonaj te kroki przy pierwszej pracy na danym komputerze albo gdy dowolne polecenie `npm run review` zgłosi brak konfiguracji. Nie proś użytkownika o uruchamianie poleceń; poproś go wyłącznie o wpisanie kluczy do pliku `.env`.
+Wykonaj te kroki przy pierwszej pracy na danym komputerze albo gdy dowolne polecenie `npm run review` zgłosi brak konfiguracji. Nie proś użytkownika o uruchamianie poleceń. Żadne klucze nie są potrzebne.
 
-1. `git pull` i `npm ci` w katalogu repozytorium.
+1. `git pull` i `npm ci` w katalogu repozytorium. Potem rozpakuj tam prywatny ZIP: bez niego panel jest pusty i nie wie, co już wysłano.
 2. `npm run review -- init --agent <codex|claude>`, podając własny identyfikator. Polecenie:
    - tworzy `.env` z `.env.example`, jeśli go brak, i zapisuje `REVIEW_AGENT`;
-   - zatrzymuje się z komunikatem `STOP`, gdy brakuje `SUPABASE_URL` lub `SUPABASE_SERVICE_ROLE_KEY`. Wtedy poproś użytkownika, aby wpisał je do `.env` w katalogu repozytorium (te same wartości co na drugim komputerze; komunikat podaje, gdzie je znaleźć w Supabase). **Nigdy nie proś o wklejenie klucza do czatu i nie wyświetlaj zawartości `.env`.** Po potwierdzeniu użytkownika uruchom `init` ponownie;
-   - ustala `WORKSPACE_ID` automatycznie: na pierwszym komputerze tworzy nowy, na drugim pobiera istniejący z Supabase;
-   - sprawdza tabele i prywatny bucket, wykonuje `selftest` i na macOS instaluje usługę strony przeglądu pod `http://127.0.0.1:4319` (uruchamia się z systemem i powiadamia o nowym CV). `--no-service` pomija usługę.
+   - podaje liczbę wpisów w panelu, wykonuje `selftest` i na macOS instaluje usługę strony przeglądu pod `http://127.0.0.1:4319` (uruchamia się z systemem i powiadamia o nowym CV). `--no-service` pomija usługę.
 3. Oczekiwany koniec: linia `Gotowe.`. Przy błędzie:
-   - `Brak tabel` — zastosuj migracje z `supabase/migrations` (`npx supabase db push` po `npx supabase link`) albo poproś użytkownika o wklejenie ich w SQL Editor (`cat supabase/migrations/*.sql | pbcopy`);
    - `launchctl` — patrz uwagi dla Codex poniżej.
-4. Opcjonalny test z drugim agentem: obaj jednocześnie wykonujecie `npm run review -- reserve TEST-1`; dokładnie jeden dostaje `"ok": true` i wykonuje `release TEST-1`.
+
+Dane panelu są tylko na jednym komputerze, więc pracuj na jednym naraz. Przeniesienie: `python3 scripts/agent/pack_private.py` na starym, rozpakowanie ZIP-a na nowym.
 
 Po zmianie `.env` wykonaj ponownie `npm run review -- install`. `uninstall` usuwa usługę.
 
 ### Codex i Claude Code
 
 - **Claude Code** czyta `CLAUDE.md` i tę instrukcję. Plik `.claude/settings.json` pozwala uruchamiać `npm run review …` bez pytania o każde polecenie.
-- **Codex** czyta `AGENTS.md`. Domyślny sandbox Codex (`workspace-write`) blokuje sieć, a `npm run review` łączy się z Supabase. Uruchamiaj Codex z dostępem do sieci: `codex -c sandbox_workspace_write.network_access=true` albo na stałe w `~/.codex/config.toml`:
+- **Codex** czyta `AGENTS.md`. Domyślny sandbox Codex (`workspace-write`) blokuje sieć, a wyszukiwanie ofert jej potrzebuje (sam panel działa bez sieci). Uruchamiaj Codex z dostępem do sieci: `codex -c sandbox_workspace_write.network_access=true` albo na stałe w `~/.codex/config.toml`:
 
   ```toml
   [sandbox_workspace_write]

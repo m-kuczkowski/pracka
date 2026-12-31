@@ -130,11 +130,10 @@ describe('review flow', () => {
       addPackage(backend, pkg({ offerId: 'A', url: 'javascript:alert(1)' })),
     ).rejects.toThrow();
   });
-  it('requires Supabase unless the single-computer mode is explicit', () => {
-    expect(() => reviewBackend({})).toThrow('SUPABASE_SERVICE_ROLE_KEY');
-    expect(reviewBackend({ REVIEW_BACKEND: 'file', REVIEW_DIR: dir }).backend).toBeInstanceOf(
-      FileBackend,
-    );
+  it('stores everything locally without keys, by default in .data/review', () => {
+    expect(reviewBackend({}, dir).backend).toBeInstanceOf(FileBackend);
+    expect(reviewBackend({}, dir).label).toContain(path.join(dir, '.data', 'review'));
+    expect(reviewBackend({ REVIEW_DIR: dir }).label).toContain(dir);
   });
 });
 
@@ -216,7 +215,7 @@ describe('agent conveniences', () => {
 });
 
 describe('init', () => {
-  it('creates .env from the template, records the agent and asks the user for Supabase keys', async () => {
+  it('creates .env from the template, records the agent and works without keys', async () => {
     const cwd = path.join(dir, 'init');
     await mkdir(cwd);
     await copyFile('.env.example', path.join(cwd, '.env.example'));
@@ -230,16 +229,16 @@ describe('init', () => {
       log: (l) => lines.push(l),
       installService: async () => {},
     });
-    expect(ok).toBe(false);
-    expect(lines.join('\n')).toContain('STOP');
-    expect(lines.join('\n')).toContain('SUPABASE_SERVICE_ROLE_KEY');
+    expect(ok).toBe(true);
+    expect(lines.join('\n')).toContain('panel jest pusty');
+    expect(lines.at(-1)).toContain('Gotowe.');
     const file = await readEnvFile(path.join(cwd, '.env'));
     expect(file.REVIEW_AGENT).toBe('claude');
     expect(file.DEMO_MODE).toBe('true');
     expect((await stat(path.join(cwd, '.env'))).mode & 0o777).toBe(0o600);
     await expect(
       init({ cwd, env: {}, service: false, log: () => {}, installService: async () => {} }),
-    ).resolves.toBe(false);
+    ).resolves.toBe(true);
   });
   it('replaces existing keys and appends new ones without touching other lines', async () => {
     const file = path.join(dir, 'replace.env');

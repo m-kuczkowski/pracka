@@ -39,4 +39,4 @@ Właściciel powinien ocenić swój zakres obowiązków, rolę administratora da
 
 ## Przegląd CV i bank odpowiedzi agentów
 
-`npm run review` przechowuje w Supabase (tabela `agent_offers` z RLS, zapis wyłącznie kluczem service_role) dopasowane CV w prywatnym buckecie, decyzje kandydatki, bank odpowiedzi do formularzy (m.in. dane kontaktowe, dostępność, oczekiwania finansowe) oraz notatki o nawigacji po portalach. Notatki o portalach nie zawierają danych kandydatki. Strona przeglądu działa wyłącznie na `127.0.0.1`. Wpis z banku usuwa się na stronie („Bank odpowiedzi” → „Usuń”).
+`npm run review` przechowuje wyłącznie lokalnie, w `.data/review/` (poza repozytorium, prawa tylko dla właściciela), dopasowane CV, decyzje kandydatki, bank odpowiedzi do formularzy (m.in. dane kontaktowe, dostępność, oczekiwania finansowe) oraz notatki o nawigacji po portalach. Notatki o portalach nie zawierają danych kandydatki. Strona przeglądu działa wyłącznie na `127.0.0.1`. Wpis z banku usuwa się na stronie („Bank odpowiedzi” → „Usuń”).

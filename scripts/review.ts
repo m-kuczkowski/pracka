@@ -9,7 +9,7 @@ import {
   macNotification,
   watchNewCVs,
 } from '../src/lib/review/server';
-import { reviewBackend, setupSupabase } from '../src/lib/review/backend';
+import { reviewBackend } from '../src/lib/review/backend';
 import { selfTest } from '../src/lib/review/selftest';
 import { init } from '../src/lib/review/init';
 import {
@@ -37,8 +37,7 @@ import {
 
 const usage = `Użycie: npm run review -- <polecenie>
 Konfiguracja (raz na komputer):
-  init --agent codex|claude [--no-service]  wszystko naraz: .env, workspace, test, usługa
-  setup                                  sprawdza konfigurację Supabase
+  init --agent codex|claude [--no-service]  wszystko naraz: .env, test, usługa (bez kluczy i sieci)
   selftest                               pełny test obiegu (sprząta po sobie)
   install | uninstall                    strona zawsze pod http://127.0.0.1:4319 (usługa macOS)
 Kandydatka:
@@ -106,7 +105,14 @@ async function install(args: string[]) {
   );
   const domain = `gui/${process.getuid?.()}`;
   spawnSync('launchctl', ['bootout', `${domain}/${SERVICE_LABEL}`], { stdio: 'ignore' });
-  const r = spawnSync('launchctl', ['bootstrap', domain, plistPath()], { encoding: 'utf8' });
+  const bootstrap = () =>
+    spawnSync('launchctl', ['bootstrap', domain, plistPath()], { encoding: 'utf8' });
+  let r = bootstrap();
+  // bootout is asynchronous: bootstrap fails with error 5 until the old service has exited.
+  for (let i = 0; i < 10 && r.status !== 0; i++) {
+    await new Promise((res) => setTimeout(res, 1000));
+    r = bootstrap();
+  }
   if (r.status !== 0) throw new ReviewError('launchctl: ' + (r.stderr || 'błąd instalacji').trim());
   const url = `http://127.0.0.1:${port(args)}/`;
   for (let i = 0; i < 20 && !(await isReviewServer(port(args))); i++)
@@ -142,12 +148,6 @@ async function main() {
     return;
   }
   if (command === 'uninstall') return uninstall();
-  if (command === 'setup') {
-    const result = await setupSupabase();
-    result.lines.forEach((l) => console.log(l));
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
   if (command === 'selftest') {
     const { backend, label } = reviewBackend();
     console.log('Autotest: ' + label);
