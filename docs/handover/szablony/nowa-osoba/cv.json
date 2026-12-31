@@ -1,0 +1,59 @@
+{
+  "_opis": "Jedyne źródło faktów do CV. Przepisz wszystko z oryginalnego CV, bez skracania i bez dodawania. Litera id = jedna litera na pracę. Wersje językowe muszą mieć te same prace i tyle samo punktów w tej samej kolejności. Zbędne pola usuń. photo: plik w .data/candidate/ albo null.",
+  "name": "UZUPELNIJ Imię Nazwisko",
+  "email": "UZUPELNIJ",
+  "phone": "UZUPELNIJ",
+  "photo": null,
+  "contactExtra": [],
+  "languages": {
+    "pl": {
+      "city": "UZUPELNIJ miasto, Polska",
+      "jobs": [
+        {
+          "id": "a",
+          "title": "UZUPELNIJ stanowisko",
+          "org": "Firma",
+          "city": "Miasto, Polska",
+          "dates": "MM/RRRR – MM/RRRR",
+          "bullets": ["punkt 0", "punkt 1"]
+        }
+      ],
+      "education": [
+        {
+          "title": "UZUPELNIJ kierunek",
+          "org": "Uczelnia",
+          "city": "Miasto",
+          "dates": "RRRR – RRRR"
+        }
+      ],
+      "projects": [{ "title": "UZUPELNIJ albo usuń", "dates": "RRRR", "text": "Jedno zdanie." }],
+      "langs": "UZUPELNIJ Polski – ojczysty · Angielski – B2",
+      "skills": [["UZUPELNIJ grupa", "Excel, …"]],
+      "soft": ["UZUPELNIJ"],
+      "interests": "UZUPELNIJ",
+      "consent": "Wyrażam zgodę na przetwarzanie moich danych osobowych dla potrzeb niezbędnych do realizacji procesu rekrutacji zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO)."
+    },
+    "en": {
+      "city": "UZUPELNIJ city, Poland",
+      "jobs": [
+        {
+          "id": "a",
+          "title": "UZUPELNIJ job title",
+          "org": "Company",
+          "city": "City, Poland",
+          "dates": "MM/YYYY – MM/YYYY",
+          "bullets": ["bullet 0", "bullet 1"]
+        }
+      ],
+      "education": [
+        { "title": "UZUPELNIJ degree", "org": "University", "city": "City", "dates": "YYYY – YYYY" }
+      ],
+      "projects": [{ "title": "UZUPELNIJ or delete", "dates": "YYYY", "text": "One sentence." }],
+      "langs": "UZUPELNIJ Polish – native · English – B2",
+      "skills": [["UZUPELNIJ group", "Excel, …"]],
+      "soft": ["UZUPELNIJ"],
+      "interests": "UZUPELNIJ",
+      "consent": "I hereby consent to the processing of my personal data for the purposes necessary for the recruitment process in accordance with Regulation (EU) 2016/679 (GDPR)."
+    }
+  }
+}

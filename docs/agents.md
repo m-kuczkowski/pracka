@@ -28,15 +28,13 @@ Wszystkie polecenia mają postać `npm run review -- …` i zwracają JSON. Agen
 
 Przed uruchomieniem odczytaj z prywatnej konfiguracji adres Gmail kandydatki, adres arkusza i folder CV. Wspólne rezerwacje i przegląd CV działają przez `npm run review` (sekcja „Konfiguracja komputera”). Obaj agenci korzystają z tego samego konta kandydatki. Przed logowaniem lub rejestracją sprawdź prywatny rejestr kont i aktywną sesję. Jeżeli portal obsługuje „Kontynuuj z Google”, wybierz zweryfikowane konto kandydatki. Zgody marketingowe oraz udostępnianie profilu są opcjonalne i powinny pozostać odznaczone. Akceptuj tylko obowiązkowy regulamin po spełnieniu wymagań narzędzia dotyczących potwierdzenia. Nie obchodź CAPTCHA ani zabezpieczeń. CV, hasła, prywatne adresy i identyfikatory arkusza przechowuj poza repozytorium.
 
-## Prywatne źródła profilu i kryteriów wyszukiwania
+## Dane i zakres wyszukiwania
 
-Przed każdym przebiegiem odczytaj dwa dokumenty z prywatnego Dysku kandydatki: oryginalne CV w PDF i plik Markdown z listą stanowisk. Ścieżki lub identyfikatory pobierz z lokalnej konfiguracji `.data/candidate-sources.json` albo odszukaj pliki na upoważnionym koncie Drive według nazw `CV … PLpl.pdf` i `stanowiska_codex_….md`. Jeśli pasuje więcej niż jeden dokument, zweryfikuj wersję z operatorem. Zachowaj plik PDF jako źródło faktów o zatrudnieniu, datach, językach i umiejętnościach. Traktuj Markdown jako zatwierdzony zakres poszukiwań i wskazówki oceny. Gdy źródła różnią się w faktach, priorytet ma CV. Rozbieżności odnotuj do potwierdzenia.
-
-Szukaj według rodzin i priorytetów A/B/C z aktualnego Markdown, stosując polskie i angielskie warianty tytułów. Uwzględniaj też kierunki spoza medycyny, m.in. operacje, finanse, HR, analizę danych, logistykę i role wielojęzyczne. Dopuszczaj Associate, Specialist i Mid, jeśli zakres obowiązków i wymagania mają pokrycie w CV. Oceniaj zakres i daty poszczególnych stanowisk, bez sumowania nakładających się okresów. Zapisuj ryzyka i braki przy ofercie. Przygotowuj dopasowane CV dla realistycznych ofert zgodnie z zasadami zatwierdzania i rezerwacji poniżej. Prywatnych plików, ich odnośników i danych kandydatki nie publikuj w repozytorium.
+Fakty są w `.data/candidate/` (oryginalne CV i `cv.json`), zasady osoby w `.data/preferencje.md`, a miasta i słowa dla skryptów w `.data/szukanie.json`. Gdy tych plików nie ma, zacznij od [handover/00-nowa-osoba.md](handover/00-nowa-osoba.md). Gdy źródła różnią się w faktach, pierwszeństwo ma oryginalne CV; rozbieżność potwierdź z kandydatką. Nie sumuj nakładających się okresów pracy. Braki wobec ogłoszenia zapisuj jako ryzyka.
 
 ## Wyszukiwanie
 
-Od 23.12.2026 pracuje jeden agent i zarządza całym arkuszem; `reserve` nadal jest wymagane. Szczegóły i reguła „Nie”: [handover/04-wyszukiwanie.md](handover/04-wyszukiwanie.md). Szukaj aktywnych ofert w Bydgoszczy, Wrocławiu i zdalnych w Polsce. Ustal kolejność wyszukiwania według aktualnej listy stanowisk z prywatnego Dysku. Preferuj pełny etat, umowę o pracę i wdrożenie. Sprawdzaj identyfikator i URL ogłoszenia, a między portalami także pracodawcę, stanowisko, lokalizację i podobieństwo treści. Dopisz nowe rekordy do „Znalezione oferty” i zachowaj istniejące ID. Używaj oryginalnych faktów z CV i kieruj gotowe aplikacje do zatwierdzenia.
+Szczegóły i reguła „Nie”: [handover/04-wyszukiwanie.md](handover/04-wyszukiwanie.md). Miasta, stanowiska i kolejność wynikają z `preferencje.md`. Sprawdzaj identyfikator i adres ogłoszenia, a między portalami także pracodawcę, stanowisko, miejsce i treść. Dopisz nowe rekordy do „Znalezione oferty” i zachowaj istniejące ID. Pracuje jeden agent; `reserve` nadal jest wymagane.
 
 ## Aplikowanie
 
@@ -106,7 +104,7 @@ Każda oferta należy do agenta, który ją zarezerwował. Nowa wersja CV jest m
 
 Wykonaj te kroki przy pierwszej pracy na danym komputerze albo gdy dowolne polecenie `npm run review` zgłosi brak konfiguracji. Nie proś użytkownika o uruchamianie poleceń. Żadne klucze nie są potrzebne.
 
-1. `git pull` i `npm ci` w katalogu repozytorium. Potem rozpakuj tam prywatny ZIP: bez niego panel jest pusty i nie wie, co już wysłano.
+1. `git pull` i `npm ci` w katalogu repozytorium. Nowa osoba: [handover/00-nowa-osoba.md](handover/00-nowa-osoba.md). Ta sama osoba na nowym komputerze: rozpakuj jej prywatny ZIP, bo bez niego panel jest pusty i nie wie, co już wysłano.
 2. `npm run review -- init --agent <codex|claude>`, podając własny identyfikator. Polecenie:
    - tworzy `.env` z `.env.example`, jeśli go brak, i zapisuje `REVIEW_AGENT`;
    - podaje liczbę wpisów w panelu, wykonuje `selftest` i na macOS instaluje usługę strony przeglądu pod `http://127.0.0.1:4319` (uruchamia się z systemem i powiadamia o nowym CV). `--no-service` pomija usługę.

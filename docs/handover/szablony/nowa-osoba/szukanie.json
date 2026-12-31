@@ -1,0 +1,46 @@
+{
+  "_opis": "Miasta małymi literami bez polskich znaków. pracuj: [litera, ścieżka z adresu wyników w przeglądarce; et = poziomy stanowisk]. include/exclude: fragmenty tytułów w adresie ogłoszenia; dopasuj do CV i preferencji.",
+  "pracuj": [
+    ["M", "/praca/UZUPELNIJ-miasto;wp?rd=0&et=1%2C3%2C17%2C4"],
+    ["Z", "/praca?wm=home-office&et=1%2C3%2C17%2C4"]
+  ],
+  "rocketjobs": {
+    "places": ["UZUPELNIJ-miasto", "praca-zdalna"],
+    "categories": [
+      "marketing",
+      "finanse",
+      "bankowosc",
+      "support",
+      "zakupy",
+      "zdrowie",
+      "pm",
+      "logistyka",
+      "edukacja",
+      "hr",
+      "design",
+      "bi-data",
+      "praca-biurowa",
+      "consulting",
+      "media",
+      "inne",
+      "turystyka"
+    ]
+  },
+  "aplikuj": ["UZUPELNIJ-miasto"],
+  "praca": ["UZUPELNIJ-miasto"],
+  "olx": {
+    "places": ["UZUPELNIJ-miasto"],
+    "categories": [
+      "administracja-biurowa",
+      "hr-kadry",
+      "obsluga-klienta-call-center",
+      "ksiegowosc-finanse",
+      "logistyka-zakupy-spedycja",
+      "marketing-pr",
+      "praktyki-staze",
+      "pozostale-oferty-pracy"
+    ]
+  },
+  "include": ["UZUPELNIJ", "administrac", "biuro", "office", "asyst", "assistant"],
+  "exclude": ["UZUPELNIJ", "telemark", "przedstawic"]
+}

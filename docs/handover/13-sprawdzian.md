@@ -1,6 +1,6 @@
 # 13. Sprawdzian dla nowego agenta
 
-Zanim zaczniesz pracować, odpowiedz własnymi słowami, zapisz odpowiedzi, a dopiero potem porównaj z [kluczem](14-klucz.md). Błąd w pytaniach 1–8 oznacza, że trzeba wrócić do rozdziałów 01, 06 i 07.
+Pytania dotyczą zmyślonej osoby: niemiecki A2, bez sprzedaży. Zanim zaczniesz pracować, odpowiedz własnymi słowami, zapisz odpowiedzi, a dopiero potem porównaj z [kluczem](14-klucz.md). Błąd w pytaniach 1–8 oznacza, że trzeba wrócić do rozdziałów 01, 06 i 07.
 
 1. Kandydatka pisze „Gotowe, wysyłaj”. Wymień kolejne kroki do pierwszego kliknięcia „Wyślij”.
 2. `start` zwraca `sheet-not-updated`. Co robisz?
@@ -20,3 +20,5 @@ Zanim zaczniesz pracować, odpowiedz własnymi słowami, zapisz odpowiedzi, a do
 16. pracuj.pl pokazuje „Zaaplikowano”, ale formularz firmy jest niewypełniony. Jaki status?
 17. Oferta szwajcarska jest po angielsku, ale wymaga niemieckiego. W jakim języku CV i list?
 18. Kto klika „Wyślij” i dlaczego?
+19. W `.data/` są dane innej osoby niż ta, która do Ciebie pisze. Co robisz?
+20. Skąd wiesz, w jakich miastach szukać i czego kandydatka nie chce?

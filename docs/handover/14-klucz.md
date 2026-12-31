@@ -20,3 +20,5 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 16. Nadal „Zatwierdzona” z dopiskiem, co zostało. Nie „Zaaplikowano”.
 17. Po niemiecku, z poziomem A2 podanym otwarcie.
 18. Główny agent, po kontroli średniego modelu i własnej, bo mały model może coś pominąć, a wysyłki nie da się cofnąć.
+19. Zatrzymuję się i niczego nie używam ani nie nadpisuję. Potrzebna jest osobna kopia repozytorium i rozdział 00.
+20. Z `.data/preferencje.md`; dla skryptów z `.data/szukanie.json`. Nie z przykładów w dokumentacji.

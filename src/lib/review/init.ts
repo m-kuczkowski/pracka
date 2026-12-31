@@ -46,7 +46,7 @@ export async function init(o: InitOptions): Promise<boolean> {
   o.log(`Dane panelu: ${label} (wpisów: ${items.length}).`);
   if (!items.length)
     o.log(
-      'UWAGA: panel jest pusty. Jeśli praca trwała na innym komputerze, najpierw rozpakuj prywatny ZIP w katalogu repozytorium, żeby nie wysłać ofert drugi raz.',
+      'UWAGA: panel jest pusty. Dla nowej osoby to prawidłowe (docs/handover/00-nowa-osoba.md). Jeśli praca trwała na innym komputerze, najpierw rozpakuj prywatny ZIP w katalogu repozytorium, żeby nie wysłać ofert drugi raz.',
     );
   await selfTest(backend, o.log);
   if (o.service && process.platform === 'darwin') await o.installService();

@@ -1,0 +1,12 @@
+{
+  "_opis": "Konto i adresy tej osoby. Bez haseł.",
+  "candidate": {
+    "residenceCity": "UZUPELNIJ",
+    "googleAccount": "UZUPELNIJ",
+    "applicationEmail": "UZUPELNIJ",
+    "gender": "UZUPELNIJ: forma, w jakiej pisać CV i zwracać się do osoby (żeńska, męska, neutralna)"
+  },
+  "sheet": { "title": "UZUPELNIJ", "fileId": "UZUPELNIJ", "url": "UZUPELNIJ" },
+  "accountsNeededFile": null,
+  "originalCv": "UZUPELNIJ nazwa pliku w .data/candidate/"
+}

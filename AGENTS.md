@@ -10,8 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Wspólny proces rekrutacji
 
-Przed pierwszą pracą przeczytaj w całości [docs/handover/README.md](docs/handover/README.md) i rozdziały 01–12, `.data/PRZEKAZANIE-PRYWATNE.md`, `.data/form-guide.md`, a potem rozwiąż [sprawdzian](docs/handover/13-sprawdzian.md) (klucz jest w osobnym pliku). Skrót poleceń i konfiguracja: [docs/agents.md](docs/agents.md).
+**Najpierw sprawdź, czy w `.data/` są dane osoby, dla której masz pracować.** Gdy katalog jest pusty, zacznij od [docs/handover/00-nowa-osoba.md](docs/handover/00-nowa-osoba.md). Gdy są tam dane kogoś innego, zatrzymaj się: jedna kopia repozytorium = jedna osoba.
 
-Repozytorium jest publiczne: danych kandydatki i plików z `.data/` nigdy tu nie zapisuj.
+Przed pierwszą pracą przeczytaj w całości [docs/handover/README.md](docs/handover/README.md) i rozdziały 01–12, `.data/preferencje.md`, `.data/PRZEKAZANIE-PRYWATNE.md`, `.data/form-guide.md`, a potem rozwiąż [sprawdzian](docs/handover/13-sprawdzian.md) (klucz jest w osobnym pliku). Skrót poleceń i konfiguracja: [docs/agents.md](docs/agents.md).
 
-Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Najpierw rozpakuj prywatny ZIP w katalogu repozytorium. Klucze ani baza danych nie są potrzebne; panel działa lokalnie.
+Danych kandydatki i plików z `.data/` nigdy nie zapisuj w repozytorium, także gdy jest prywatne.
+
+Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Jeśli przenosisz pracę tej samej osoby, najpierw rozpakuj jej prywatny ZIP w katalogu repozytorium. Klucze ani baza danych nie są potrzebne; panel działa lokalnie.

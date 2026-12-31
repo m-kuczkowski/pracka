@@ -24,7 +24,7 @@ def save(path, value):
 
 
 def form_data():
-    """Dane do formularzy: .data/form-data.json (wzór: docs/handover/szablony/form-data.example.json)."""
+    """Dane do formularzy: .data/form-data.json (wzór: docs/handover/szablony/nowa-osoba/form-data.json)."""
     return load(DATA / "form-data.json")
 
 

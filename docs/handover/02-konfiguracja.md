@@ -9,6 +9,8 @@
 
 ## Instalacja (wykonuje agent)
 
+Ten rozdział przenosi pracę **tej samej** osoby na inny komputer. Dla nowej osoby ZIP nie istnieje: idź do rozdziału [00](00-nowa-osoba.md).
+
 ```bash
 git clone https://github.com/m-kuczkowski/pracka.git && cd pracka && npm ci
 ```
@@ -28,19 +30,21 @@ Identyfikator agenta ma znaczenie: ofertę zarezerwowaną jako `claude` może wy
 
 ## Co jest w `.data/`
 
-| Ścieżka | Zawartość |
-|---|---|
-| `PRZEKAZANIE-PRYWATNE.md` | identyfikatory arkusza, konto, otwarte sprawy, stan na dzień przekazania |
-| `candidate-sources.json` | miasto, konto Google, ID plików na Drive, wartości domyślne |
-| `candidate/` | oryginalne CV (jedyne źródło faktów), zdjęcie, lista stanowisk z priorytetami A/B/C |
-| `form-data.json` | imię, nazwisko, e-mail, telefon i litery prac do skryptów ([wzór](szablony/form-data.example.json)) |
-| `form-guide.md` | instrukcja dla małego modelu, dane i tabela „CV do ofert” ([wzór](szablony/form-guide.example.md)) |
-| `sent-applications.md` | rejestr wysyłek z sumą kontrolną CV |
-| `accounts.md` | gdzie i jak się logować (bez haseł) |
-| `tools/cvgen*.py` | generatory CV z faktami: polski, angielski, szwajcarski (DE/EN + list) |
-| `cv/` | gotowe PDF; `cv/build/<partia>/` pliki źródłowe partii |
-| `review/` | dane panelu: oferty, wersje CV, decyzje, bank odpowiedzi, pytania, notatki o portalach. **Nie edytuj ręcznie**, używaj `npm run review` |
-| `work/` | pliki robocze: eksporty, bloki do wklejenia, `meta_all.json`, `sentlog.txt` |
+| Ścieżka                   | Zawartość                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `PRZEKAZANIE-PRYWATNE.md` | identyfikatory arkusza, konto, otwarte sprawy, stan na dzień przekazania                                                                |
+| `candidate-sources.json`  | miasto, konto Google, ID plików na Drive, wartości domyślne                                                                             |
+| `preferencje.md`          | miasta, stanowiska A/B/C, „na pewno nie”, warunki, ustalenia z rozmów                                                                   |
+| `szukanie.json`           | miasta, kategorie i słowa dla wyszukiwarki                                                                                              |
+| `candidate/`              | oryginalne CV (jedyne źródło faktów), `cv.json` z tymi faktami dla generatora, zdjęcie                                                  |
+| `form-data.json`          | imię, nazwisko, e-mail, telefon do formularzy ([wzór](szablony/nowa-osoba/form-data.json))                                              |
+| `form-guide.md`           | instrukcja dla małego modelu, dane i tabela „CV do ofert” ([wzór](szablony/nowa-osoba/form-guide.md))                                   |
+| `sent-applications.md`    | rejestr wysyłek z sumą kontrolną CV                                                                                                     |
+| `accounts.md`             | gdzie i jak się logować (bez haseł)                                                                                                     |
+| `tools/cvgen*.py`         | tylko w starszych danych, zamiast `candidate/cv.json`                                                                                   |
+| `cv/`                     | gotowe PDF; `cv/build/<partia>/` pliki źródłowe partii                                                                                  |
+| `review/`                 | dane panelu: oferty, wersje CV, decyzje, bank odpowiedzi, pytania, notatki o portalach. **Nie edytuj ręcznie**, używaj `npm run review` |
+| `work/`                   | pliki robocze: eksporty, bloki do wklejenia, `meta_all.json`, `sentlog.txt`                                                             |
 
 Wszystko jest na jednym komputerze; nic nie synchronizuje się samo. Pracuj tylko na jednym komputerze naraz. Przed przeniesieniem zrób nowy ZIP, a po przeniesieniu nie używaj już starego. Zrób ZIP także po każdej większej partii: to jedyna kopia zapasowa panelu.
 
@@ -48,15 +52,15 @@ Wszystko jest na jednym komputerze; nic nie synchronizuje się samo. Pracuj tylk
 
 ## Odpowiedniki narzędzi
 
-| Czynność | Claude Code | Codex lub inny agent |
-|---|---|---|
-| przeglądarka | `mcp__claude-in-chrome__*` | dowolne sterowanie prawdziwym Chrome z wgrywaniem plików |
-| kilka akcji naraz | `browser_batch` | wywołania po kolei |
-| eksport arkusza | Drive `download_file_content` | konektor Drive albo Plik → Pobierz → .xlsx |
-| poczta | Gmail `search_threads`, `get_thread` | konektor Gmail albo karta Gmaila |
-| mały model | subagent `model: haiku` | najszybszy dostępny model |
-| średni model | subagent `model: sonnet` | model średni; gdy brak subagentów, osobny przebieg kontroli od zera |
-| pytanie z opcjami | `AskUserQuestion` | krótka lista opcji na czacie |
+| Czynność          | Claude Code                          | Codex lub inny agent                                                |
+| ----------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| przeglądarka      | `mcp__claude-in-chrome__*`           | dowolne sterowanie prawdziwym Chrome z wgrywaniem plików            |
+| kilka akcji naraz | `browser_batch`                      | wywołania po kolei                                                  |
+| eksport arkusza   | Drive `download_file_content`        | konektor Drive albo Plik → Pobierz → .xlsx                          |
+| poczta            | Gmail `search_threads`, `get_thread` | konektor Gmail albo karta Gmaila                                    |
+| mały model        | subagent `model: haiku`              | najszybszy dostępny model                                           |
+| średni model      | subagent `model: sonnet`             | model średni; gdy brak subagentów, osobny przebieg kontroli od zera |
+| pytanie z opcjami | `AskUserQuestion`                    | krótka lista opcji na czacie                                        |
 
 Jeśli któregoś narzędzia brakuje, powiedz o tym i wykonaj kroki, które się da. Nie omijaj braku, np. nie wysyłaj formularza bez CV, bo nie działa wgrywanie.
 
@@ -64,7 +68,7 @@ Codex potrzebuje dostępu do sieci w sandboxie; konfiguracja jest w [docs/agents
 
 ## Początek każdej sesji
 
-1. Przeczytaj `.data/PRZEKAZANIE-PRYWATNE.md` i `candidate-sources.json`.
+1. Przeczytaj `.data/preferencje.md`, `.data/PRZEKAZANIE-PRYWATNE.md` i `candidate-sources.json`.
 2. `npm run review -- status` (co jest w toku) i `npm run review -- pending` (decyzje do przeniesienia).
 3. Wyeksportuj arkusz i odczytaj obie zakładki (rozdział 03).
 4. Sprawdź listę otwartych kart. **Nie zamykaj kart, których nie otworzyłeś**: mogą mieć wypełnione formularze czekające na kandydatkę.

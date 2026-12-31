@@ -6,25 +6,25 @@ Arkusz to główny widok kandydatki. Każda zmiana etapu musi się w nim znaleź
 
 - **Znalezione oferty**: wszystkie oferty z Polski, jeden wiersz na ofertę.
 - **Aplikacje**: jeden wiersz na wysłaną aplikację.
-- **Szwajcaria**: osobne zasady, rozdział 09.
-- **Dashboard**, **Wrocław**: nie edytuj bez polecenia.
+- **Szwajcaria** (jeśli jest): osobne zasady, rozdział 09.
+- Pozostałe zakładki: nie edytuj bez polecenia.
 
 ## Kolumny „Znalezione oferty”
 
-Nagłówek kolumny E bywa zastąpiony nazwą miasta z filtra; zawsze jest to miasto.
+(Starszy arkusz) Nagłówek kolumny E bywa zastąpiony nazwą miasta z filtra; zawsze jest to miasto.
 
-| Kol. | Znaczenie | Kol. | Znaczenie |
-|---|---|---|---|
-| A | ID `OF-RRRRMMDD-NNN` | K | uzasadnienie oceny |
-| B | data znalezienia | **L** | **status** |
-| C | stanowisko | **M** | **data ostatniej weryfikacji** |
-| D | firma | N | kategoria |
-| E | miasto (`Zdalnie (Polska)`, `Bydgoszcz`, `Wrocław`) | O | aktualność |
-| F | lokalizacja, tryb | P | termin oferty |
-| G | link | Q | inne źródła |
-| H | wynagrodzenie | **R** | **wymagania i uwagi** |
-| I | rodzaj umowy | S | rezerwacja (stare; nie używaj) |
-| J | ocena 0–100 (może być pusta) | | |
+| Kol. | Znaczenie                           | Kol.  | Znaczenie                      |
+| ---- | ----------------------------------- | ----- | ------------------------------ |
+| A    | ID `OF-RRRRMMDD-NNN`                | K     | uzasadnienie oceny             |
+| B    | data znalezienia                    | **L** | **status**                     |
+| C    | stanowisko                          | **M** | **data ostatniej weryfikacji** |
+| D    | firma                               | N     | kategoria                      |
+| E    | miasto (`Zdalnie (Polska)`, `Łódź`) | O     | aktualność                     |
+| F    | lokalizacja, tryb                   | P     | termin oferty                  |
+| G    | link                                | Q     | inne źródła                    |
+| H    | wynagrodzenie                       | **R** | **wymagania i uwagi**          |
+| I    | rodzaj umowy                        | S     | rezerwacja (stare; nie używaj) |
+| J    | ocena 0–100 (może być pusta)        |       |                                |
 
 ## Statusy (kolumna L)
 
@@ -34,14 +34,14 @@ Nowa / Do rozważenia → Oczekuje na zatwierdzenie → Zatwierdzona → Zaaplik
                      ↘ Nieaktualna                   ↘ Oferta odrzucona
 ```
 
-| Status | Kiedy | Co wpisać poza L |
-|---|---|---|
-| Oczekuje na zatwierdzenie | CV jest w panelu | M = dziś, R zaczyna się od `CV: <plik>. ` |
-| Zatwierdzona | kandydatka zaakceptowała | M = dziś, potem `ack` |
-| Zaaplikowano | portal potwierdził wysyłkę | M = data wysyłki, R zaczyna się od `CV: <plik>. ` |
-| Pominięta | na pewno nie wysyłamy | R zaczyna się od `Nie: <powód>. ` |
-| Nieaktualna | oferta wygasła | O = `Nieaktualna`, R: `Zweryfikowano RRRR-MM-DD: <podstawa>. ` |
-| Oferta odrzucona | „Nie wysyłaj” w panelu | powód w R, potem `ack` i `release` |
+| Status                    | Kiedy                      | Co wpisać poza L                                               |
+| ------------------------- | -------------------------- | -------------------------------------------------------------- |
+| Oczekuje na zatwierdzenie | CV jest w panelu           | M = dziś, R zaczyna się od `CV: <plik>. `                      |
+| Zatwierdzona              | kandydatka zaakceptowała   | M = dziś, potem `ack`                                          |
+| Zaaplikowano              | portal potwierdził wysyłkę | M = data wysyłki, R zaczyna się od `CV: <plik>. `              |
+| Pominięta                 | na pewno nie wysyłamy      | R zaczyna się od `Nie: <powód>. `                              |
+| Nieaktualna               | oferta wygasła             | O = `Nieaktualna`, R: `Zweryfikowano RRRR-MM-DD: <podstawa>. ` |
+| Oferta odrzucona          | „Nie wysyłaj” w panelu     | powód w R, potem `ack` i `release`                             |
 
 „Zaznacz jako Nie” oznacza: L = `Pominięta` i R zaczyna się od `Nie: `.
 
@@ -88,8 +88,14 @@ Edytuj w karcie Chrome z arkuszem, wklejając gotowe bloki. Nigdy nie przepisuj 
 **2. Zapisz zmiany** w `.data/work/zmiany.json`:
 
 ```json
-{ "OF-20260105-004": { "L": "Zatwierdzona", "M": "2026-01-06" },
-  "OF-20260105-007": { "L": "Pominięta", "M": "2026-01-06", "R": "Nie: sprzedaż i pozyskiwanie klientów. …dotychczasowy tekst…" } }
+{
+  "OF-20260105-004": { "L": "Zatwierdzona", "M": "2026-01-06" },
+  "OF-20260105-007": {
+    "L": "Pominięta",
+    "M": "2026-01-06",
+    "R": "Nie: sprzedaż i pozyskiwanie klientów. …dotychczasowy tekst…"
+  }
+}
 ```
 
 W R podaj **cały** nowy tekst komórki, razem ze starym.
@@ -112,13 +118,29 @@ Bez `LANG` polskie litery się psują. Potem jeden `browser_batch` w karcie arku
 
 ```json
 [
- {"name":"computer","input":{"action":"left_click","coordinate":[50,126],"tabId":1,"action_summary":"Focuses the name box"}},
- {"name":"computer","input":{"action":"key","text":"cmd+a","tabId":1}},
- {"name":"computer","input":{"action":"type","text":"L105\n","tabId":1}},
- {"name":"computer","input":{"action":"wait","duration":3,"tabId":1}},
- {"name":"computer","input":{"action":"key","text":"cmd+v","tabId":1,"action_summary":"Pastes status and date into L105:M105"}},
- {"name":"computer","input":{"action":"wait","duration":5,"tabId":1}},
- {"name":"computer","input":{"action":"screenshot","tabId":1,"scale":0.5}}
+  {
+    "name": "computer",
+    "input": {
+      "action": "left_click",
+      "coordinate": [50, 126],
+      "tabId": 1,
+      "action_summary": "Focuses the name box"
+    }
+  },
+  { "name": "computer", "input": { "action": "key", "text": "cmd+a", "tabId": 1 } },
+  { "name": "computer", "input": { "action": "type", "text": "L105\n", "tabId": 1 } },
+  { "name": "computer", "input": { "action": "wait", "duration": 3, "tabId": 1 } },
+  {
+    "name": "computer",
+    "input": {
+      "action": "key",
+      "text": "cmd+v",
+      "tabId": 1,
+      "action_summary": "Pastes status and date into L105:M105"
+    }
+  },
+  { "name": "computer", "input": { "action": "wait", "duration": 5, "tabId": 1 } },
+  { "name": "computer", "input": { "action": "screenshot", "tabId": 1, "scale": 0.5 } }
 ]
 ```
 
@@ -141,7 +163,7 @@ Oczekiwane: `OK: N komórek zgodnych, nic innego się nie zmieniło`. Gdy pojawi
 
 ## Nowe wiersze
 
-`new_rows.py` nadaje ID na podstawie świeżego eksportu, pomija powtórzone linki i ostrzega o podobnych ofertach. Wklej `nowe.tsv` od podanej komórki, np. `A1015`, zrób nowy eksport i sprawdź: `python3 scripts/agent/sheet.py check-new .data/work/zn-przed.json .data/work/zn-z-nowymi.json .data/work/nowe/nowe-z-id.json`. Kolumny J i K zostaw puste. Kategorie N, których używamy: Administracja, Obsługa klienta, Logistyka, HR / kadry, Obsługa pacjenta, Grafika. Gdy brakuje pustych wierszy na dole, dodaj je przyciskiem „Dodaj” pod arkuszem.
+`new_rows.py` nadaje ID na podstawie świeżego eksportu, pomija powtórzone linki i ostrzega o podobnych ofertach. Wklej `nowe.tsv` od podanej komórki, np. `A1015`, zrób nowy eksport i sprawdź: `python3 scripts/agent/sheet.py check-new .data/work/zn-przed.json .data/work/zn-z-nowymi.json .data/work/nowe/nowe-z-id.json`. Kolumny J i K zostaw puste. Kategorie N: kilka stałych nazw pasujących do listy stanowisk, np. Administracja, Obsługa klienta, Logistyka, HR / kadry. Gdy brakuje pustych wierszy na dole, dodaj je przyciskiem „Dodaj” pod arkuszem.
 
 ## Oferty wymagające konta
 
