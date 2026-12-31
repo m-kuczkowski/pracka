@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Po wysyłce: applied_rows.py <Znalezione.json> <Aplikacje.json> <folder> [--answers odpowiedzi.json] <ID> [<ID>…]
+"""Po wysyłce: applied_rows.py <Znalezione.json> <Aplikacje.json> <folder> [--answers odpowiedzi.json] [--blocked blokady.json] <ID> [<ID>…]
 
 Tworzy: aplikacje.tsv (nowe wiersze zakładki „Aplikacje”, kolumny A–W), zmiany.json (status w „Znalezione oferty”)
 i dopisuje wysyłki do prywatnego rejestru .data/sent-applications.md. Nie zapisuje niczego w arkuszu.
-odpowiedzi.json: {"OF-…": {"answers": "co wpisano w formularzu", "proof": "potwierdzenie portalu i e-mail", "portal": "pracuj.pl"}}"""
+odpowiedzi.json: {"OF-…": {"answers": "co wpisano w formularzu", "proof": "potwierdzenie portalu i e-mail", "portal": "pracuj.pl"}}
+blokady.json (niewysłane oferty tej partii): {"OF-…": "CZEKA NA ODPOWIEDZI w panelu. "} → dopisek na początku kolumny R"""
 import datetime, hashlib, sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -14,6 +15,11 @@ extra = {}
 if "--answers" in a:
     k = a.index("--answers")
     extra = load(a[k + 1])
+    del a[k:k + 2]
+blocked = {}
+if "--blocked" in a:
+    k = a.index("--blocked")
+    blocked = load(a[k + 1])
     del a[k:k + 2]
 if len(a) < 4:
     sys.exit(__doc__)
@@ -42,6 +48,12 @@ for i in ids:
     note = v.get("R") or ""
     note = note.split(f"CV: {cv}. ")[-1]  # usuwa też dopiski „CZEKA NA …” sprzed wysyłki
     changes[i] = {"L": "Zaaplikowano", "M": today.isoformat(), "R": f"CV: {cv}. {note}"}
+for i, text in blocked.items():
+    if i in changes:
+        sys.exit(f"{i} jest jednocześnie wysłana i zablokowana")
+    note = offers[i][1].get("R") or ""
+    if not note.startswith(text.strip()):
+        changes[i] = {"M": today.isoformat(), "R": text.strip() + " " + note}
 folder.mkdir(parents=True, exist_ok=True)
 (folder / "aplikacje.tsv").write_text("\n".join(rows), encoding="utf8")
 save(folder / "zmiany.json", changes)

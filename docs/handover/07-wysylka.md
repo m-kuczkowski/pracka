@@ -8,7 +8,7 @@
 | **średni model** (Sonnet) | niezależnie odczytuje formularz, odpowiada `OK` albo `STOP: powód` | nic nie klika i nie wpisuje |
 | **główny agent** | przygotowuje zadania, patrzy na formularz, robi `start`, **klika „Wyślij”**, sprawdza potwierdzenie, zapisuje | nie wysyła po `STOP` ani bez `sending` |
 
-Cel: do 40 s na aplikację. Oszczędzasz, prowadząc kilka ofert równolegle i łącząc akcje, nie pomijając kontroli. Trudne formularze (shadow DOM, nietypowe listy) wypełnia główny agent sam; średni model i tak sprawdza.
+Cel: średnio do 40 s na aplikację w partii. Na pracuj.pl oba modele pracują równocześnie. Pojedynczy formularz firmy trwa zwykle 75–90 s, dlatego prowadź kilka naraz. Oszczędzasz, prowadząc kilka ofert równolegle i łącząc akcje, nie pomijając kontroli. Trudne formularze (shadow DOM, nietypowe listy) wypełnia główny agent sam; średni model i tak sprawdza.
 
 Gdy subagenty nie są dostępne albo zabronione, główny agent wypełnia, a potem robi drugi, osobny odczyt całego formularza przed wysłaniem.
 
@@ -43,6 +43,7 @@ Przeczytaj <repo>/.data/work/zadania/OF-20260105-004-sonnet.txt i wykonaj. Narz�
 
 **4. Wyniki.** Oczekiwane: `GOTOWE CV Imię Nazwisko - PRZYKLAD BIURO.pdf` i `OK`.
 - `LIMIT CV` → okno z listą plików zostaje otwarte. Jeśli masz zgodę na tę partię: usuń **jeden** plik, który jest w rejestrze jako wysłany. „Usuń” działa od razu, a nowe CV wgrywa się samo. Potem sprawdź nazwę pliku i powtórz kontrolę.
+- Raportowi małego modelu nie ufaj na słowo: w teście podał, że zgoda jest odznaczona, choć była zaznaczona. Liczy się odczyt pól i kontrola średniego modelu.
 - `STOP` → popraw i uruchom kontrolę jeszcze raz. Nie uznawaj `STOP` za pomyłkę bez obejrzenia formularza.
 
 **5. Własna kontrola**: zrzut formularza. Firma i stanowisko, dokładna nazwa pliku, dane, „Pomiń wiadomość” zaznaczone, opcjonalne zgody odznaczone.
@@ -91,7 +92,14 @@ python3 scripts/agent/review_many.py sent 20260105-004
 | brak reakcji, błąd, wygasła sesja | `unclear`, potem poczta i historia portalu. Nie klikaj „Wyślij” drugi raz w ciemno |
 | e-mail potwierdzający po `unclear` | `sent` |
 | na pewno nie doszło | po sprawdzeniu ponów i dopiero wtedy `sent` |
-| CAPTCHA | zostaw kartę, dopisz w arkuszu „CZEKA NA…”, powiedz, co kliknąć |
+| CAPTCHA | procedura poniżej |
+
+### Gdy „Wyślij” musi kliknąć kandydatka (CAPTCHA, kod)
+
+1. Najpierw komplet: wszystkie odpowiedzi, właściwe CV, `OK` średniego modelu, Twoja kontrola. Gdy brakuje odpowiedzi, zadaj `ask`, dopisz `CZEKA NA ODPOWIEDZI w panelu. ` i **nie** proś jeszcze o kliknięcie ani nie rób `start`.
+2. `start <ID>` → `sending`.
+3. W arkuszu `CZEKA NA <IMIĘ KANDYDATKI>: kliknąć „…” i Wyślij. `. Napisz jej: która karta, co kliknąć, do kiedy. Poproś o znak, gdy skończy.
+4. Gdy napisze, że gotowe: sprawdź stronę potwierdzenia lub pocztę, dopiero potem `sent` i zapis jak zwykle. Brak dowodu → `unclear`.
 
 pracuj.pl oznacza ofertę jako wysłaną już po „Kontynuuj aplikowanie”, choć formularz firmy jest pusty. To **nie** jest dowód. Dowodem jest potwierdzenie na stronie firmy lub jej e-mail.
 
@@ -121,9 +129,9 @@ python3 scripts/agent/applied_rows.py .data/work/zn-przed.json .data/work/ap-prz
 
 `odpowiedzi.json`: `{"OF-20260105-004": {"answers": "6000–8000 zł brutto; od zaraz", "proof": "potwierdzenie portalu i e-mail", "portal": "pracuj.pl"}}`. Jeśli wysłano drugą wersję CV, popraw `v1` w TSV i rejestrze.
 
-**3. Arkusz:** wklej `aplikacje.tsv` w zakładce Aplikacje od podanej komórki, a `zmiany.json` przez `sheet.py plan`. Sprawdź eksportem.
+**3. Arkusz:** wklej `aplikacje.tsv` w zakładce Aplikacje od podanej komórki, a `zmiany.json` przez `sheet.py plan`. Sprawdź nowymi eksportami: „Znalezione oferty” przez `sheet.py check`, „Aplikacje” przez `sheet.py diff .data/work/ap-przed.json .data/work/ap-po.json` (mają się pojawić tylko nowe wiersze).
 
-**4. Pozostałe oferty partii** dostają dopisek w R, co je blokuje.
+**4. Pozostałe oferty partii** dostają dopisek w R, co je blokuje. Zapisz je w `blokady.json`, np. `{"OF-20260105-009": "WYMAGA KONTA (Workday). "}`, i dodaj w kroku 2 `--blocked .data/work/blokady.json`; trafią do tego samego `zmiany.json`.
 
 **5. Notatki o portalach:** `npm run -s review -- portal note olx.pl "Po Aplikuj aplikacja jest już wysłana; potem 3 nieobowiązkowe pytania"`. Tylko nawigacja, bez danych kandydatki.
 

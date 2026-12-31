@@ -63,7 +63,7 @@ Po wysyłce usuń dopiski „CZEKA…”; `applied_rows.py` robi to sam.
 
 ## Kolumny „Aplikacje”
 
-A ID `APL-RRRRMMDD-NNN` (numeracja od 001 każdego dnia) · B stanowisko · C firma · D miasto · E lokalizacja · F data aplikacji · G plik CV + `(v1, zatwierdzone)` · H puste · I link · J źródło, np. `pracuj.pl` · K umowa · L wynagrodzenie · M dopasowanie · N `Wysłano` · O data ostatniego kontaktu = F · P follow-up = F + 7 dni · Q odpowiedzi z formularza · R kategoria · S ID oferty · T, U, V daty odpowiedzi, zaproszenia, oferty pracy · W dowód, np. `potwierdzenie portalu i e-mail`.
+A ID `APL-RRRRMMDD-NNN` (numeracja od 001 każdego dnia) · B stanowisko · C firma · D miasto · E lokalizacja · F data aplikacji · G plik CV + `(v1, zatwierdzone)` · H puste · I link · J źródło, np. `pracuj.pl` · K umowa · L wynagrodzenie · M dopasowanie (zostaw puste) · N `Wysłano` · O data ostatniego kontaktu = F · P follow-up = F + 7 dni · Q odpowiedzi z formularza · R kategoria · S ID oferty · T, U, V daty odpowiedzi, zaproszenia, oferty pracy · W dowód, np. `potwierdzenie portalu i e-mail`.
 
 ## Odczyt
 

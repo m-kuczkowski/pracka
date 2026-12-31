@@ -5,7 +5,7 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 1. `status`/`pending`/`wait` → arkusz „Zatwierdzona” + eksport i `check` → `ack` → pytanie o zgody na partię (usuwanie CV, regulaminy) → `portal get` → karta, zadania, mały i średni model → własna kontrola → `start` = `sending` → klik.
 2. Nie wysyłam. Uzupełniam arkusz, sprawdzam eksportem, `ack`, ponawiam `start`.
 3. Odznaczam zgodę, uruchamiam kontrolę ponownie, nie wysyłam przed `OK`. Jeśli bez niej nie da się wysłać, pytam kandydatkę.
-4. Zostawiam gotową kartę, dopisuję w R „CZEKA NA…”, mówię, co kliknąć. Nie klikam.
+4. Sprawdzam, czy reszta jest kompletna i ma `OK`, robię `start`, dopisuję w R „CZEKA NA…”, mówię, co kliknąć. Nie klikam. `sent` dopiero po dowodzie.
 5. `answer get`, CV, potem `ask` z ofertą i kontekstem. Zostawiam puste, nie zgaduję, pracuję dalej nad innymi.
 6. Nic nie usuwam. Pytam o zgodę na usuwanie wysłanych CV w tej partii; tymczasem robię oferty, które tego nie wymagają.
 7. Nie używam go. „WYMAGA KONTA”, zostawiam kartę, kandydatka loguje się sama.

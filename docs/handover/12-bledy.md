@@ -8,6 +8,7 @@
 | Zostawienie kroku 2 na później | „błąd przy próbie dostarczenia” | krok 2 od razu |
 | Domyślne CV w formularzu | groziło wysłanie CV innej firmy | usuń, wgraj, odczytaj nazwę |
 | Mały model pominął klauzulę, wpisał zły format pensji, nie zauważył ukrytej zgody | złapał to średni model | zawsze niezależna kontrola |
+| Zgoda na przyszłe rekrutacje była zaznaczona domyślnie | mały model jej nie odznaczył i podał, że jest pusta | `false` w `form-fill.js`, surowy odczyt pól w raporcie |
 | Breezy wpisał nazwy firm jako stanowiska | błędna historia pracy | po autouzupełnieniu popraw każdą pozycję |
 | `pbcopy` bez `LANG` | zepsute polskie litery | `LANG=en_US.UTF-8 pbcopy` |
 | Schowek i wklejanie w tej samej chwili | wklejona poprzednia treść | schowek osobnym krokiem przed Chrome |

@@ -44,7 +44,7 @@ Wszystkie wiersze arkusza są Twoje. Nie ma drugiego agenta, ale `reserve` nadal
 - Specjalistka ds. obsługi pacjenta to prawie ta sama rola co rejestratorka lub asystentka. Różnica w tytule nie blokuje wysyłki.
 - Najpierw oferty zdalne, wśród nich te z najbliższym terminem.
 - Oferty wymagające portfolio są wstrzymane, dopóki kandydatka nie powie, że portfolio jest gotowe.
-- Główny agent zawsze sam klika „Wyślij”, po sprawdzeniu. Cel: najwyżej 40 s na aplikację, ale bez rezygnacji z kontroli.
+- Główny agent zawsze sam klika „Wyślij”, po sprawdzeniu. Cel: średnio najwyżej 40 s na aplikację w partii, ale bez rezygnacji z kontroli.
 - Po wysyłce nazwa pliku CV jest na początku kolumny R.
 - Nie zmieniaj filtra w arkuszu.
 - Pracuj.pl czytaj powoli: co najmniej 2 s między stronami.
