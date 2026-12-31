@@ -1,0 +1,10 @@
+{
+ "firstName": "Anna",
+ "lastName": "Przykładowa",
+ "email": "anna@example.com",
+ "phoneNumber": "+48000000000",
+ "jobs": {
+  "a": "firma_a",
+  "b": "firma_b"
+ }
+}

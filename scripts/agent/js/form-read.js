@@ -1,0 +1,2 @@
+// Krok 1: numeruje pola formularza. Wynik: nr|typ|*wymagane|etykieta|opcje
+await new Promise(r=>setTimeout(r,1500));window.F=[...document.querySelectorAll('input,select,textarea')].filter(e=>!/hidden|submit|search/.test(e.type)&&!e.disabled);F.map((e,i)=>i+'|'+e.type+'|'+(e.required?'*':'')+'|'+(e.type=='radio'?(e.closest('fieldset,[role=radiogroup]')?.innerText.split('\n')[0]||'')+' > ':'')+(e.labels?.[0]||e.closest('label,fieldset,div'))?.innerText.trim().replace(/\s+/g,' ').slice(0,140)+(e.options?'|'+[...e.options].slice(0,15).map(o=>o.text).join(';'):'')).join('\n')

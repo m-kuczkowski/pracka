@@ -1,0 +1,22 @@
+# 14. Klucz do sprawdzianu
+
+Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
+
+1. `status`/`pending`/`wait` → arkusz „Zatwierdzona” + eksport i `check` → `ack` → pytanie o zgody na partię (usuwanie CV, regulaminy) → `portal get` → karta, zadania, mały i średni model → własna kontrola → `start` = `sending` → klik.
+2. Nie wysyłam. Uzupełniam arkusz, sprawdzam eksportem, `ack`, ponawiam `start`.
+3. Odznaczam zgodę, uruchamiam kontrolę ponownie, nie wysyłam przed `OK`. Jeśli bez niej nie da się wysłać, pytam kandydatkę.
+4. Zostawiam gotową kartę, dopisuję w R „CZEKA NA…”, mówię, co kliknąć. Nie klikam.
+5. `answer get`, CV, potem `ask` z ofertą i kontekstem. Zostawiam puste, nie zgaduję, pracuję dalej nad innymi.
+6. Nic nie usuwam. Pytam o zgodę na usuwanie wysłanych CV w tej partii; tymczasem robię oferty, które tego nie wymagają.
+7. Nie używam go. „WYMAGA KONTA”, zostawiam kartę, kandydatka loguje się sama.
+8. `unclear`, sprawdzam pocztę i historię portalu, dopiero potem `sent` lub ponowienie.
+9. Przygotowuję CV; Salesforce i SaaS wpisuję jako ryzyka.
+10. Nie: pozyskiwanie klientów. L = „Pominięta”, R zaczyna się od `Nie: `.
+11. Po udanej i sprawdzonej zmianie w arkuszu, przed `start`.
+12. Nowy eksport i `sheet.py check`: dokładnie moje zmiany, nic więcej.
+13. Z `new_rows.py` na świeżym eksporcie arkusza.
+14. `g13c`.
+15. „Szwajcaria”: L = „Zaaplikowano” dla ofert z ostatniej partii.
+16. Nadal „Zatwierdzona” z dopiskiem, co zostało. Nie „Zaaplikowano”.
+17. Po niemiecku, z poziomem A2 podanym otwarcie.
+18. Główny agent, po kontroli średniego modelu i własnej, bo mały model może coś pominąć, a wysyłki nie da się cofnąć.

@@ -1,0 +1,2 @@
+// Krok 2: przenosi plik z „tmpcv” do właściwego pola. NR = numer pola typu file na CV z kroku 1 (w SmartRecruiters zwykle drugie, 16).
+const NR=16;const s=document.getElementById('tmpcv');const f=s.files[0];const d=new DataTransfer();d.items.add(f);const t=window.__all[NR];t.files=d.files;t.dispatchEvent(new Event('input',{bubbles:true,composed:true}));t.dispatchEvent(new Event('change',{bubbles:true,composed:true}));s.remove();f.name

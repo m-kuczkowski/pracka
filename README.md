@@ -25,7 +25,7 @@ Otwórz http://127.0.0.1:3000/login i wybierz **Otwórz lokalne DEMO**. DEMO dzi
 - Tracker, notatki, kontakt, daty aplikacji/rozmów/follow-up, powiązanie zatwierdzonego CV, tabela i tablica.
 - Trwała kolejka, blokady, próby, budżety, raporty, backfill siedmiu dni, cron i niezależny worker.
 - RLS, kontrola jednego lub dwóch UUID i członkostwa, CSRF, limitery, SSRF/DNS, walidacja plików, noindex, prywatne endpointy.
-- Lokalny przegląd CV dla agentów (`npm run review`): podgląd CV i decyzje „Akceptuj”, „Popraw…” (opis poprawek) lub „Nie wysyłaj”. Agent przenosi je do arkusza jako „Zatwierdzona”, „Do poprawy” lub „Oferta odrzucona”. Szczegóły: [docs/agents.md](docs/agents.md).
+- Lokalny przegląd CV dla agentów (`npm run review`): podgląd CV i decyzje „Akceptuj”, „Popraw…” (opis poprawek) lub „Nie wysyłaj”. Agent przenosi je do arkusza jako „Zatwierdzona”, „Do poprawy” lub „Oferta odrzucona”. Szczegóły: [docs/agents.md](docs/agents.md). Pełny opis procesu z przykładami: [docs/handover/README.md](docs/handover/README.md).
 
 ## Sprawdzenie
 

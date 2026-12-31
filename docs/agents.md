@@ -1,5 +1,7 @@
 # Wspólny proces rekrutacji
 
+> **Zacznij od [docs/handover/README.md](handover/README.md).** Tam jest pełny, aktualny opis pracy: arkusz, CV, panel, wysyłka, portale, przykłady i sprawdzian. Ten plik to skrót poleceń i konfiguracja. Przy różnicach obowiązuje `docs/handover/`.
+
 ## Ściąga dla agenta
 
 Wszystkie polecenia mają postać `npm run review -- …` i zwracają JSON. Agent jest rozpoznawany po `REVIEW_AGENT` z `.env`. Pracuj **partiami**: najpierw przygotuj kilka ofert, potem zbierz decyzje, na końcu wyślij wszystkie zaakceptowane (sekcja „Aplikowanie”).
@@ -34,7 +36,7 @@ Szukaj według rodzin i priorytetów A/B/C z aktualnego Markdown, stosując pols
 
 ## Wyszukiwanie
 
-Obaj agenci widzą całą listę. Szukaj aktywnych ofert w Bydgoszczy, Wrocławiu i zdalnych w Polsce. Ustal kolejność wyszukiwania według aktualnej listy stanowisk z prywatnego Dysku. Preferuj pełny etat, umowę o pracę i wdrożenie. Sprawdzaj identyfikator i URL ogłoszenia, a między portalami także pracodawcę, stanowisko, lokalizację i podobieństwo treści. Dopisz nowe rekordy do „Znalezione oferty” i zachowaj istniejące ID. Używaj oryginalnych faktów z CV i kieruj gotowe aplikacje do zatwierdzenia.
+Od 23.12.2026 pracuje jeden agent i zarządza całym arkuszem; `reserve` nadal jest wymagane. Szczegóły i reguła „Nie”: [handover/04-wyszukiwanie.md](handover/04-wyszukiwanie.md). Szukaj aktywnych ofert w Bydgoszczy, Wrocławiu i zdalnych w Polsce. Ustal kolejność wyszukiwania według aktualnej listy stanowisk z prywatnego Dysku. Preferuj pełny etat, umowę o pracę i wdrożenie. Sprawdzaj identyfikator i URL ogłoszenia, a między portalami także pracodawcę, stanowisko, lokalizację i podobieństwo treści. Dopisz nowe rekordy do „Znalezione oferty” i zachowaj istniejące ID. Używaj oryginalnych faktów z CV i kieruj gotowe aplikacje do zatwierdzenia.
 
 ## Aplikowanie
 

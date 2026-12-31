@@ -1,0 +1,3 @@
+// Pole pliku w shadow DOM (SmartRecruiters), krok 1: zwykłe pole tymczasowe „tmpcv” + lista pól z numerami.
+// Potem: find „tmpcv file input” → file_upload właściwego CV do tego pola → shadow-upload-2.js.
+const all=[];const walk=r=>{r.querySelectorAll('*').forEach(e=>{if(e.matches('input,textarea,select,button'))all.push(e);if(e.shadowRoot)walk(e.shadowRoot)})};walk(document);window.__all=all;const i=document.createElement('input');i.type='file';i.id='tmpcv';i.setAttribute('aria-label','tmpcv');i.style.cssText='position:fixed;top:0;left:0;z-index:9999';document.body.appendChild(i);all.map((e,k)=>k+':'+e.tagName+':'+(e.type||'')+':'+(e.id||'')+':'+(e.accept||'').slice(0,40)).join('\n')

@@ -10,6 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Wspólny proces rekrutacji
 
-Instrukcja dla Codexa i Claude’a znajduje się w [docs/agents.md](docs/agents.md).
+Przed pierwszą pracą przeczytaj w całości [docs/handover/README.md](docs/handover/README.md) i rozdziały 01–12, `.data/PRZEKAZANIE-PRYWATNE.md`, `.data/form-guide.md`, a potem rozwiąż [sprawdzian](docs/handover/13-sprawdzian.md) (klucz jest w osobnym pliku). Skrót poleceń i konfiguracja: [docs/agents.md](docs/agents.md).
+
+Repozytorium jest publiczne: danych kandydatki i plików z `.data/` nigdy tu nie zapisuj.
 
 Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Jeśli `init` zgłosi `STOP`, poproś użytkownika o wpisanie kluczy Supabase do pliku `.env` — nigdy do czatu.
