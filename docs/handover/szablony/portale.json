@@ -1,0 +1,93 @@
+{
+  "_opis": "Sprawdzone wskazówki o portalach. new_person.py wczytuje je do panelu nowej osoby. Tylko nawigacja, bez danych osób i bez nazw firm, do których ktoś aplikował.",
+  "aplikuj.pl": [
+    "Link na dole ogłoszenia prowadzi do strony zewnętrznej (np. GoWork); bez konta w aplikuj.pl"
+  ],
+  "ashbyhq.com": [
+    "Bez konta, jedna strona. CV do „Resume”, nie „Autofill”. Po wysłaniu zielony pasek Success, e-mail przychodzi od razu"
+  ],
+  "avature.net": [
+    "Bywa rejestracja bez hasła („Prześlij życiorys”). Pola wypełniają się z CV: zastąp je, nie dopisuj. CV trzeba załączyć ponownie na kroku Dane osobowe. Zgoda na pulę 12 mies. jest opcjonalna. Na końcu CAPTCHA"
+  ],
+  "bamboohr.com": ["Na końcu reCAPTCHA: klika kandydat(ka)"],
+  "breezy.hr": [
+    "Bez konta, adres oferty + /apply. CV najpierw, potem popraw każdą pozycję historii pracy: Breezy myli firmy ze stanowiskami. Imię, e-mail i telefon wpisz, klikając w pole. Klauzula na dole jest obowiązkowa. Sukces: /apply/submitted"
+  ],
+  "careers-page.com": [
+    "Prosty formularz: imię, e-mail, telefon, CV; obowiązkowy regulamin (zgoda); bez CAPTCHA"
+  ],
+  "elementapp.ai": ["Bez konta. Nie używaj „Select all”: zaznacza też przyszłe rekrutacje"],
+  "elevato.net": [
+    "Pole Dostępność jest obowiązkową listą. Jedyny checkbox to zgoda na przyszłe rekrutacje: zostaw pusty. Po Aplikuj bywa strona błędu: wtedy unclear i poczta"
+  ],
+  "erecruiter.pl": [
+    "Pola wyboru i listy klikaj myszą; skrypt zaznacza je niewidocznie i nie przechodzą walidacji. Wynagrodzenie bywa tylko liczbą",
+    "CV z poprzedniej aplikacji bywa podstawione: „Zmień plik”, potem sprawdź nazwę",
+    "Zgody bez gwiazdki (przyszłe rekrutacje, marketing) są dobrowolne. Sukces: „Dziękujemy za wypełnienie formularza”"
+  ],
+  "system.erecruiter.pl": [
+    "Stary formularz: podstawione CV usuń prawdziwym kliknięciem „Usuń”, potem wgraj plik (dodaje się sam). Wgranie CV i wybór kraju przeładowują stronę: najpierw one, potem reszta pól",
+    "Bywają obowiązkowe: akceptacja widełek, miesiąc i rok studiów, kwota netto. Przygotuj je przed startem"
+  ],
+  "gowork.pl": [
+    "Aplikuj → przewiń → „Aplikuj bez konta”; obowiązkowy regulamin GoWork wymaga zgody"
+  ],
+  "greenhouse.io": [
+    "Bez konta. Telefon: najpierw wybierz kraj Poland z listy, potem numer; inaczej wysyłka jest odrzucana. Listy: wpisz i Enter",
+    "Po wgraniu CV sprawdź pole imienia, bywa puste. List motywacyjny czasem obowiązkowy (Enter manually). Może prosić o kod z e-maila"
+  ],
+  "hays.com": ["Aplikacja wymaga konta lub LinkedIn"],
+  "hrappka.pl": ["Bez konta. Trzy klauzule z gwiazdką; trzecią łatwo przeoczyć"],
+  "hsforms.com": ["Formularz może mieć 2 strony, a po „Prześlij” CAPTCHA"],
+  "lever.co": ["Bez konta. Nazwę CV sprawdź przy polu pliku. hCaptcha pojawia się rzadko"],
+  "lidl.pl": [
+    "Formularz SAP easyapply bez hasła; widoczność profilu: tylko te stanowiska; na końcu Friendly Captcha (klika kandydat(ka))"
+  ],
+  "manpower.pl": [
+    "Formularz na stronie oferty; 3 zgody obowiązkowe (regulamin, baza, dane wrażliwe) wymagają zgody, marketing opcjonalny. Paski błędów przesuwają pola: zrzut przed wysłaniem"
+  ],
+  "myworkdayjobs.com": ["Workday: wymagane konto z hasłem, zakłada je kandydat(ka)"],
+  "olx.pl": [
+    "Aplikuj → imię, nazwisko, telefon (9 cyfr) → przy CV „Zmień” → wgraj plik → sprawdź nazwę → Aplikuj. „Zapisz moje dane” odznaczone",
+    "Jedno CV na konto: wysyłaj oferty po kolei",
+    "Po Aplikuj zgłoszenie już poszło; potem 3 dobrowolne pytania (start, doświadczenie, kwota netto). Import CV do profilu pomiń. Część ofert kieruje do eRecruiter"
+  ],
+  "praca.pl": [
+    "Aplikuj teraz → e-mail + obowiązkowy regulamin, który zakłada konto bez hasła (zgoda). Udostępnianie CV i marketing: odznaczone. Odrzuć powiadomienia",
+    "Dwa pola plików: CV do „Dodaj CV”, nie do „Dodaj inny plik”",
+    "„Kontynuuj aplikowanie” otwiera formularz pracodawcy w nowej karcie. Tytuł może się różnić od ogłoszenia: porównaj numer referencyjny"
+  ],
+  "pracuj.pl": [
+    "Formularz: /aplikowanie/formularz/<nr>. Usuń domyślne CV (Więcej → Usuń z formularza), wgraj właściwe, wybierz „Pomiń wiadomość”, sprawdź stan radia. Sukces: dziekujemy.pracuj.pl",
+    "„Ups, coś poszło nie tak” = firma ma własny formularz: /aplikowanie/formularz-pracodawcy/<nr> → „Kontynuuj aplikowanie” (nowa karta). pracuj.pl pokazuje wtedy „Dziękujemy”, choć nic jeszcze nie wysłano",
+    "Konto mieści 6 plików CV. W oknie limitu „Usuń” działa od razu (tylko za zgodą), a nowe CV wgrywa się samo",
+    "Krok 2 (Pytania od pracodawcy) kończ od razu: po powrocie jest błąd dostarczenia. Pola pensji często przyjmują tylko cyfry",
+    "Opcjonalną zgodę na zapis danych w pracuj.pl odrzuć"
+  ],
+  "randstad.pl": ["Wymaga konta i akceptacji warunków; część ofert idzie przez Traffit bez konta"],
+  "recruitee.com": [
+    "Bez konta, formularz pod /c/new. Pole wynagrodzenia przyjmuje jedną liczbę. Bywa obowiązkowe wideo"
+  ],
+  "recruitify.ai": ["Wynagrodzenie tylko cyframi; obowiązkowa jest tylko pierwsza zgoda"],
+  "rocketjobs.pl": [
+    "Aplikuj → okno: imię i nazwisko, e-mail, PDF do 5 MB (pole pliku ukryte). „Zakładam profil Rocket ID” zostaw odznaczone. Sukces: „Gotowe! Twoja aplikacja została wysłana”",
+    "Część ofert wymaga profilu Rocket ID i regulaminu (zgoda; link aktywacyjny przychodzi e-mailem), część otwiera formularz firmy w nowej karcie. Czasem reCAPTCHA"
+  ],
+  "smartrecruiters.com": [
+    "Pole pliku i inne pola są w shadow DOM. Po CV drugi krok: pytania i zgody (tylko obecna rekrutacja), potem Prześlij"
+  ],
+  "successfactors.eu": [
+    "Wymagane konto z hasłem, zakłada je kandydat(ka). Listy SAP wybieraj kliknięciem; CV: Prześlij CV → Prześlij z urządzenia"
+  ],
+  "testedrecruits.com": [
+    "Bez konta. Apply Now oznacza akceptację regulaminu (zgoda). Potem pytanie bonusowe (można zamknąć) i ok. 1 h testu, obowiązkowego do rozpatrzenia"
+  ],
+  "traffit.com": [
+    "Bez konta. Listy (miasto, dostępność, język, obywatelstwo) otwórz, wpisz fragment i kliknij pozycję; sam tekst nie zapisuje wyboru. Wynagrodzenie tylko cyfry, telefon +48XXXXXXXXX",
+    "Bywa ukryta zgoda zaznaczana przez stronę: odznacz. Zwykle wymagana jest tylko pierwsza klauzula, ale czasem także przyszłe rekrutacje: wtedy zapytaj. Sukces: /form/thankyou"
+  ],
+  "werbeo.pl": ["Baza ofert dla osób z orzeczeniem o niepełnosprawności"],
+  "workable.com": [
+    "Bez konta. Czasem na końcu Cloudflare „Verify you are human”: klika kandydat(ka)"
+  ]
+}

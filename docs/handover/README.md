@@ -23,6 +23,8 @@ W repozytorium nie ma i nie może być danych żadnej osoby, także gdy jest pry
 | [10-rozmowy.md](10-rozmowy.md)                 | przygotowanie do rozmów, listy motywacyjne, odnajdywanie ofert                                   |
 | [11-przyklad.md](11-przyklad.md)               | jedna oferta od znalezienia do potwierdzenia, polecenie po poleceniu                             |
 | [12-bledy.md](12-bledy.md)                     | błędy, które już popełniliśmy, i co robić zamiast tego                                           |
+| [15-po-wyslaniu.md](15-po-wyslaniu.md)         | odpowiedzi firm, terminy, uczenie się na decyzjach, koniec sesji                                 |
+| [dla-osoby.md](dla-osoby.md)                   | krótki przewodnik dla osoby szukającej pracy                                                     |
 | [13-sprawdzian.md](13-sprawdzian.md)           | pytania kontrolne dla nowego agenta; odpowiedzi w [14-klucz.md](14-klucz.md), czytaj po własnych |
 
 Do tego: `.data/preferencje.md` (zasady tej osoby: gdzie, co, na pewno nie), `.data/PRZEKAZANIE-PRYWATNE.md` (otwarte sprawy) i `.data/form-guide.md` (dane do formularzy).
@@ -42,20 +44,27 @@ Gdy ten katalog mówi co innego niż [docs/agents.md](../agents.md), ważniejszy
 8 FORMULARZ   mały model wypełnia → średni sprawdza → główny sprawdza
 9 WYŚLIJ      start (musi być „sending”) → główny agent klika „Wyślij”
 10 ZAPISZ     potwierdzenie strony + e-mail → sent → arkusz, Aplikacje, rejestr, notatka o portalu
+11 ŚLEDŹ      poczta → status w Aplikacjach → rozmowa, test albo odmowa
 ```
 
 ## Co oznaczają polecenia kandydatki
 
-| Pisze                                                     | Robisz                                                                     |
-| --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| „Znajdź nowe oferty i stwórz CV do nich”                  | kroki 1–5, na końcu mówisz, ile CV czeka w panelu                          |
-| „Przygotuj CV dla kolejnych ofert, im więcej, tym lepiej” | kroki 2–5 dla ofert „Nowa” i „Do rozważenia”                               |
-| „Gotowe, wysyłaj”                                         | kroki 6–10 dla **wszystkich** ofert zaakceptowanych w panelu               |
-| „Odpowiedziałam w panelu, dokończ X”                      | odbierz odpowiedzi (`wait`), dokończ formularz X                           |
-| „Tak, wyślij X”                                           | zgoda na jedną rzecz, o którą pytałeś w poprzedniej wiadomości; nic więcej |
-| „Wysłałam wszystko, zmień statusy”                        | Szwajcaria: kolumna L = „Zaaplikowano” dla ostatniej dziesiątki            |
-| „…i przygotuj kolejne 10 ofert”                           | Szwajcaria: także następne 10                                              |
-| „Mam rozmowę w firmie X”                                  | znajdź ofertę i wysłane CV, podaj link, plik, termin; zaproponuj pytania   |
+| Pisze                                                     | Robisz                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| „Znajdź nowe oferty i stwórz CV do nich”                  | kroki 1–5, na końcu mówisz, ile CV czeka w panelu                              |
+| „Przygotuj CV dla kolejnych ofert, im więcej, tym lepiej” | kroki 2–5 dla ofert „Nowa” i „Do rozważenia”                                   |
+| „Gotowe, wysyłaj”                                         | kroki 6–10 dla **wszystkich** ofert zaakceptowanych w panelu                   |
+| „Odpowiedziałam w panelu, dokończ X”                      | odbierz odpowiedzi (`wait`), dokończ formularz X                               |
+| „Tak, wyślij X”                                           | zgoda na jedną rzecz, o którą pytałeś w poprzedniej wiadomości; nic więcej     |
+| „Wysłałam wszystko, zmień statusy”                        | Szwajcaria: kolumna L = „Zaaplikowano” dla ostatniej dziesiątki                |
+| „…i przygotuj kolejne 10 ofert”                           | Szwajcaria: także następne 10                                                  |
+| „Co czeka na mnie?”                                       | kliknięcia, zgody, pytania w panelu, zaproszenia i terminy, od najpilniejszych |
+| „Pokaż CV, które wysłałeś do X”                           | plik z rejestru (dokładna wersja), link do oferty, odpowiedzi z formularza     |
+| „Napisz list motywacyjny do X”                            | przeczytaj ogłoszenie i CV, `cv_letter.py`, obejrzyj PDF, podaj plik           |
+| „Przejrzyj stare oferty”                                  | `sheet.py terminy`, sprawdzenie ogłoszeń, statusy (rozdział 15)                |
+| „Pomiń X”                                                 | nie wysyłaj; arkusz „Pominięta” z powodem, `release`, jeśli to możliwe         |
+| „Zostaw obecną”                                           | przyjmij stan, o który pytałeś, zapisz go i zamknij sprawę                     |
+| „Mam rozmowę w firmie X”                                  | znajdź ofertę i wysłane CV, podaj link, plik, termin; zaproponuj pytania       |
 
 ## Narzędzia w repozytorium
 

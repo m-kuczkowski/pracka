@@ -261,8 +261,16 @@ export function portalKey(urlOrDomain: string) {
 }
 export async function portalNotes(backend: ReviewBackend, urlOrDomain: string) {
   const key = portalKey(urlOrDomain);
-  const item = await backend.get(kvId('portal', key));
-  return { portal: key, notes: (item?.kv?.value as PortalNote[] | undefined) ?? [] };
+  // firma.traffit.com also gets the general notes saved for traffit.com
+  const parts = key.split('.');
+  const keys = parts
+    .slice(0, Math.max(1, parts.length - 1))
+    .map((_, i) => parts.slice(i).join('.'));
+  const items = await Promise.all(keys.map((k) => backend.get(kvId('portal', k))));
+  return {
+    portal: key,
+    notes: items.flatMap((item) => (item?.kv?.value as PortalNote[] | undefined) ?? []),
+  };
 }
 /** Adds a navigation tip for a portal; keeps the 30 newest distinct notes. */
 export async function addPortalNote(

@@ -23,3 +23,6 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 19. Zatrzymuję się i niczego nie używam ani nie nadpisuję. Potrzebna jest osobna kopia repozytorium i rozdział 00.
 20. Z `.data/preferencje.md`; dla skryptów z `.data/szukanie.json`. Nie z przykładów w dokumentacji.
 21. Pytam osobę o wszystko z `.data/pytania.json`, niczego nie zgaduję, daję jej listę do sprawdzenia, potem `new_person.py bank`; te same wartości wpisuję do tabeli „Dane” w `form-guide.md`. `check` musi pokazać `GOTOWE`.
+22. Aplikacje: N = „Zaproszenie na rozmowę”, O, T i U = data, Q = termin i forma; piszę o tym w pierwszym zdaniu i proponuję przygotowanie. Nie odpowiadam firmie bez zgody.
+23. Początek: prywatne pliki, `status`, `pending`, eksport, poczta, `terminy`, karty. Koniec: brak niewyjaśnionych `sending`, arkusz zgodny, przekazanie zaktualizowane, karty, ZIP, podsumowanie.
+24. Źródło (`cv.json` albo `preferencje.md`) i wszystkie czekające CV, nie tylko te trzy.

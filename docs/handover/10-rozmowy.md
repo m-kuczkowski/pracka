@@ -9,7 +9,7 @@
 5. Zgłoś niespójności, np. kwota z formularza wyższa niż maksimum w ogłoszeniu.
 6. Zapytaj, czy przygotować pytania i odpowiedzi.
 
-Nie odpowiadaj na zaproszenia i nie zmieniaj terminów bez polecenia.
+Zapisz zaproszenie w zakładce „Aplikacje” (rozdział [15](15-po-wyslaniu.md)). Nie odpowiadaj na zaproszenia i nie zmieniaj terminów bez polecenia.
 
 ## Pytania i odpowiedzi
 

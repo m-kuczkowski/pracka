@@ -6,6 +6,7 @@
   sheet.py plan  <arkusz.json> <zmiany.json> <folder>           bloki TSV do wklejenia + adres komórki
   sheet.py check <przed.json> <po.json> <zmiany.json>           OK tylko, gdy zmieniło się dokładnie to, co miało
   sheet.py check-new <przed.json> <po.json> <nowe-z-id.json>    to samo dla wierszy z new_rows.py
+  sheet.py terminy <Znalezione.json>                            otwarte oferty: po terminie, z terminem do 3 dni, dawno niesprawdzane
 
 zmiany.json: {"OF-20260101-001": {"L": "Zaaplikowano", "M": "2026-01-02"}}
 """
@@ -110,6 +111,23 @@ def check(before, after, changes, new=False):
     return not bad
 
 
+def deadlines(sheet, today=None):
+    """Otwarte oferty, którymi trzeba się zająć: po terminie, pilne i niesprawdzane od 14 dni."""
+    today, groups = today or datetime.date.today(), {"PO TERMINIE": [], "TERMIN DO 3 DNI": [], "NIESPRAWDZANE OD 14 DNI": []}
+    for r, v in sheet.items():
+        if v.get("L") not in ("Nowa", "Do rozważenia", "Oczekuje na zatwierdzenie", "Zatwierdzona", "Do poprawy"):
+            continue
+        line = f"{r} | {v.get('A')} | {v.get('L')} | {v.get('D', '')[:28]} | {v.get('C', '')[:44]} | {iso(v.get('P') or '')}"
+        end, seen = (re.match(r"\d{4}-\d\d-\d\d", iso(v.get(c) or "")) for c in "PM")
+        left = (datetime.date.fromisoformat(end[0]) - today).days if end else None
+        if left is not None and left <= 3:
+            groups["PO TERMINIE" if left < 0 else "TERMIN DO 3 DNI"].append(line)
+        elif seen and (today - datetime.date.fromisoformat(seen[0])).days > 14:
+            groups["NIESPRAWDZANE OD 14 DNI"].append(line)
+    for name, lines in groups.items():
+        print(f"== {name}: {len(lines)}", *lines, sep="\n")
+
+
 if __name__ == "__main__":
     try:
         cmd, a = sys.argv[1], sys.argv[2:]
@@ -120,6 +138,8 @@ if __name__ == "__main__":
         elif cmd == "diff":
             for r, c, x, y in diff(load(a[0]), load(a[1])):
                 print(r, c, x[:45], "→", y[:70])
+        elif cmd == "terminy":
+            deadlines(load(a[0]))
         elif cmd == "plan":
             plan(load(a[0]), load(a[1]), a[2])
         elif cmd == "check":

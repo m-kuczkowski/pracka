@@ -46,6 +46,8 @@ npm run -s review -- wait --timeout 0.1
 
 Sprawdź też, które CV nie mają decyzji, i powiedz o nich. Nie wysyłaj ich.
 
+Najpierw przeczytaj wszystkie komentarze i powody: jedna uwaga często dotyczy całej partii (rozdział [15](15-po-wyslaniu.md), „Uczenie się na decyzjach”).
+
 | Decyzja       | Kolejność                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------ |
 | zaakceptowana | arkusz „Zatwierdzona” → kontrola eksportem → `ack` → wysyłka                               |

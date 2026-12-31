@@ -10,7 +10,10 @@ Zacznij tutaj, gdy w `.data/` nie ma jeszcze danych osoby, dla której masz szuk
 npm ci
 python3 scripts/agent/new_person.py create
 npm run review -- init --agent claude
+python3 scripts/agent/new_person.py portals
 ```
+
+Ostatnie polecenie wczytuje sprawdzone wskazówki o ponad 30 portalach, żeby nowa osoba nie zaczynała od zera. Daj jej też [krótki przewodnik](dla-osoby.md).
 
 W Codexie `--agent codex`. Komunikat o pustym panelu jest tu prawidłowy.
 
@@ -72,7 +75,9 @@ Sprawdź: `python3 scripts/agent/search_portals.py .data/work/pusty.json .data/w
 
 ## 7. Konta
 
-Osoba sama loguje się w Chrome: Google, pracuj.pl, OLX. Sprawdź, czy konektory Gmail i Drive pokazują **jej** konto.
+Osoba sama loguje się w Chrome: Google, pracuj.pl, OLX. Potem wykonaj próbę z rozdziału [02](02-konfiguracja.md) („Próba narzędzi”). Najważniejsze: konektory Gmail i Drive muszą pokazywać **jej** konto, a dane na koncie pracuj.pl (imię, telefon, e-mail) zgadzać się z `form-data.json`.
+
+Zapisz w `accounts.md`, gdzie i jak się loguje (np. „Kontynuuj z Google”), bez haseł. Zapytaj, czy jej profil na pracuj.pl ma stare CV, i nie usuwaj niczego bez zgody.
 
 ## 8. Kontrola i pierwsze CV
 
@@ -82,8 +87,9 @@ python3 scripts/agent/new_person.py check
 
 `GOTOWE` oznacza komplet. Potem:
 
-1. Zrób **jedno próbne CV** do prawdziwej oferty (rozdział 05) i pokaż PDF. Zapytaj o wygląd, zdjęcie, ton profilu i fakty. Popraw `cv.json`, zanim zrobisz partię.
-2. Pierwsza partia: najwyżej 5 ofert. Po decyzjach w panelu dopisz do `preferencje.md`, co osoba poprawiała i odrzucała.
-3. Pierwszą wysyłkę przejdź pojedynczo, bez równoległych formularzy.
+1. Pokaż osobie panel: gdzie jest CV, przyciski, pytania i bank odpowiedzi.
+2. Zrób **jedno próbne CV** do prawdziwej oferty (rozdział 05) i pokaż PDF. Zapytaj o wygląd, zdjęcie, ton profilu i fakty. Popraw `cv.json`, zanim zrobisz partię.
+3. Pierwsza partia: najwyżej 5 ofert. Po decyzjach w panelu dopisz do `preferencje.md`, co osoba poprawiała i odrzucała.
+4. Pierwszą wysyłkę przejdź pojedynczo, bez równoległych formularzy.
 
-Dalej pracujesz według rozdziałów 01–12.
+Dalej pracujesz według rozdziałów 01–12 i 15.

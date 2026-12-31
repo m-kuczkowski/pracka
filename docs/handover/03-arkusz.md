@@ -65,6 +65,8 @@ Po wysyłce usuń dopiski „CZEKA…”; `applied_rows.py` robi to sam.
 
 A ID `APL-RRRRMMDD-NNN` (numeracja od 001 każdego dnia) · B stanowisko · C firma · D miasto · E lokalizacja · F data aplikacji · G plik CV + `(v1, zatwierdzone)` · H puste · I link · J źródło, np. `pracuj.pl` · K umowa · L wynagrodzenie · M dopasowanie (zostaw puste) · N `Wysłano` · O data ostatniego kontaktu = F · P follow-up = F + 7 dni · Q odpowiedzi z formularza · R kategoria · S ID oferty · T, U, V daty odpowiedzi, zaproszenia, oferty pracy · W dowód, np. `potwierdzenie portalu i e-mail`.
 
+Statusy N i co z nimi robić po odpowiedzi firmy: rozdział [15](15-po-wyslaniu.md).
+
 ## Odczyt
 
 Nie czytaj arkusza zrzutami ekranu. Eksportuj:
@@ -167,4 +169,4 @@ Oczekiwane: `OK: N komórek zgodnych, nic innego się nie zmieniło`. Gdy pojawi
 
 ## Oferty wymagające konta
 
-Dopisz `WYMAGA KONTA (portal). ` w R. Lista dla kandydatki jest w osobnym arkuszu „Oferty wymagające założenia konta” (ID w `candidate-sources.json`). Otwieraj go na koncie kandydatki (`/u/1/` w adresie, gdy domyślne konto Chrome jest inne) i nie czytaj kolumny I.
+Dopisz `WYMAGA KONTA (portal). ` w R. Lista dla kandydatki jest w osobnym arkuszu „Oferty wymagające założenia konta” (ID w `candidate-sources.json`). Gdy `accountsNeededFile` jest puste, wystarcza dopisek w R; osobną listę załóż tylko na prośbę. Otwieraj go na koncie kandydatki (`/u/1/` w adresie, gdy domyślne konto Chrome jest inne) i nie czytaj kolumny I.

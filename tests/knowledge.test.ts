@@ -116,6 +116,15 @@ describe('portal notes and status', () => {
     expect(notes.portal).toBe('pracuj.pl');
     expect(notes.notes.map((n) => n.agent)).toEqual(['claude']);
   });
+  it('adds the general notes of a portal to its company subdomains', async () => {
+    await addPortalNote(backend, 'traffit.com', 'Listy klikaj', 'claude');
+    await addPortalNote(backend, 'firma.traffit.com', 'Telefon z +48', 'claude');
+    const notes = async (url: string) => (await portalNotes(backend, url)).notes.map((n) => n.note);
+    expect(await notes('https://firma.traffit.com/x')).toEqual(['Telefon z +48', 'Listy klikaj']);
+    expect(await notes('inna.traffit.com')).toEqual(['Listy klikaj']);
+    expect(await notes('traffit.com')).toEqual(['Listy klikaj']);
+    expect(await notes('example.com')).toEqual([]);
+  });
   it('reports the stage of each offer', async () => {
     await reservation(backend, 'PL-3', 'codex', 'reserve');
     const status = await agentStatus(backend, 'codex');

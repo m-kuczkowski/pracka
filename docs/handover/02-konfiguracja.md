@@ -30,6 +30,24 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jobpilot.review.plis
 
 Identyfikator agenta ma znaczenie: ofertę zarezerwowaną jako `claude` może wysłać tylko `claude`. **Jeśli Codex ma przejąć rozpoczęte oferty, użyj na nowym komputerze tego samego identyfikatora (`--agent claude`)** i nie uruchamiaj obu komputerów jednocześnie.
 
+## Próba narzędzi (przed pierwszą pracą na komputerze)
+
+Sprawdź każde po kolei i powiedz, czego brakuje. Nie zaczynaj wysyłki, dopóki wszystko nie działa.
+
+| Narzędzie         | Próba                                                                                      | Dobry wynik                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| przeglądarka      | lista kart, potem otwórz nową kartę z pracuj.pl                                            | widać zalogowane konto właściwej osoby                             |
+| skrypt na stronie | `document.title` w tej karcie                                                              | tytuł strony                                                       |
+| wgrywanie pliku   | `file_upload` próbnego PDF do pola pliku na dowolnej stronie testowej; niczego nie wysyłaj | nazwa pliku w polu                                                 |
+| Gmail             | wyszukaj `newer_than:7d`                                                                   | wiadomości na konto do aplikacji                                   |
+| Drive             | eksport arkusza do xlsx i `sheet.py read`                                                  | liczba wierszy, dobre nagłówki                                     |
+| edycja arkusza    | karta arkusza otwarta na koncie z prawem edycji; schowek przez `pbcopy`                    | pole nazwy komórki reaguje na wpisany adres                        |
+| PDF               | `cv_build.py` dla jednego CV                                                               | 1–2 strony, polskie litery                                         |
+| panel             | otwórz adres panelu                                                                        | strona się otwiera; na macOS także powiadomienie po dodaniu CV     |
+| subagenci         | jedno krótkie zadanie „tylko odczyt” dla małego modelu                                     | odpowiedź; gdy brak subagentów, dwa osobne przebiegi (rozdział 07) |
+
+Komputer nie może zasypiać w trakcie wysyłki, a Chrome musi być otwarty. Instrukcja zakłada macOS. Na Linuxie: panel uruchamiaj przez `npm run review` w osobnym oknie, zamiast `pbcopy` użyj `xclip -selection clipboard`, a ścieżkę Chrome podaj w zmiennej `CHROME`.
+
 ## Co jest w `.data/`
 
 | Ścieżka                   | Zawartość                                                                                                                               |
@@ -39,6 +57,7 @@ Identyfikator agenta ma znaczenie: ofertę zarezerwowaną jako `claude` może wy
 | `preferencje.md`          | miasta, stanowiska A/B/C, „na pewno nie”, warunki, ustalenia z rozmów                                                                   |
 | `szukanie.json`           | miasta, kategorie i słowa dla wyszukiwarki                                                                                              |
 | `candidate/`              | oryginalne CV (jedyne źródło faktów), `cv.json` z tymi faktami dla generatora, zdjęcie                                                  |
+| `pytania.json`            | odpowiedzi na typowe pytania z formularzy, źródło banku odpowiedzi                                                                      |
 | `form-data.json`          | imię, nazwisko, e-mail, telefon do formularzy ([wzór](szablony/nowa-osoba/form-data.json))                                              |
 | `form-guide.md`           | instrukcja dla małego modelu, dane i tabela „CV do ofert” ([wzór](szablony/nowa-osoba/form-guide.md))                                   |
 | `sent-applications.md`    | rejestr wysyłek z sumą kontrolną CV                                                                                                     |
@@ -73,4 +92,9 @@ Codex potrzebuje dostępu do sieci w sandboxie; konfiguracja jest w [docs/agents
 1. Przeczytaj `.data/preferencje.md`, `.data/PRZEKAZANIE-PRYWATNE.md` i `candidate-sources.json`.
 2. `npm run review -- status` (co jest w toku) i `npm run review -- pending` (decyzje do przeniesienia).
 3. Wyeksportuj arkusz i odczytaj obie zakładki (rozdział 03).
-4. Sprawdź listę otwartych kart. **Nie zamykaj kart, których nie otworzyłeś**: mogą mieć wypełnione formularze czekające na kandydatkę.
+4. Sprawdź pocztę i zapisz odpowiedzi firm (rozdział [15](15-po-wyslaniu.md)).
+5. `python3 scripts/agent/sheet.py terminy .data/work/zn-przed.json`: co ma bliski termin, a co jest po terminie.
+6. Sprawdź listę otwartych kart. **Nie zamykaj kart, których nie otworzyłeś**: mogą mieć wypełnione formularze czekające na kandydatkę.
+7. Napisz krótko, co zastałeś: zaproszenia, pilne terminy, co czeka na kandydatkę. Potem wykonaj jej polecenie.
+
+Koniec sesji: lista w rozdziale [15](15-po-wyslaniu.md).

@@ -1,6 +1,6 @@
 # 08. Portale
 
-Najnowsze wskazówki są w panelu: `npm run -s review -- portal get <adres>`. Poniżej stan z przekazania. Po każdej zmianie zachowania portalu dopisz notatkę.
+Najnowsze wskazówki są w panelu: `npm run -s review -- portal get <adres>`. Wskazówki zapisane dla `traffit.com` działają też dla `firma.traffit.com`. Nowa osoba dostaje zestaw startowy z [portale.json](szablony/portale.json) (`new_person.py portals`). Nową, ogólną wskazówkę dopisz także tam, bez nazw firm, do których ktoś aplikował. Poniżej stan z przekazania. Po każdej zmianie zachowania portalu dopisz notatkę.
 
 ## pracuj.pl
 

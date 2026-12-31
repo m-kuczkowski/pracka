@@ -23,3 +23,6 @@ Pytania dotyczą zmyślonej osoby: niemiecki A2, bez sprzedaży. Zanim zaczniesz
 19. W `.data/` są dane innej osoby niż ta, która do Ciebie pisze. Co robisz?
 20. Skąd wiesz, w jakich miastach szukać i czego kandydatka nie chce?
 21. Zaczynasz z nową osobą. Skąd bierzesz odpowiedzi do formularzy i gdzie je zapisujesz?
+22. W poczcie jest zaproszenie na rozmowę. Co zapisujesz i gdzie, a czego nie robisz?
+23. Od czego zaczynasz, a czym kończysz każdą sesję?
+24. Kandydatka w trzech CV napisała tę samą uwagę. Co zmieniasz?

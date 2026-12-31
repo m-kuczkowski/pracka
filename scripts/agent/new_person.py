@@ -2,6 +2,7 @@
 """Nowa osoba szukająca pracy.
 
   new_person.py create   tworzy pusty katalog .data/ z wzorów (nic nie nadpisuje) i startowy arkusz .xlsx
+  new_person.py portals  wczytuje do panelu sprawdzone wskazówki o portalach
   new_person.py bank     zapisuje odpowiedzi osoby z .data/pytania.json w banku odpowiedzi panelu
   new_person.py check    sprawdza, czego jeszcze brakuje, zanim zaczniesz szukać ofert i pisać CV
 
@@ -12,6 +13,7 @@ from common import DATA, ROOT, WORK, form_data, load
 from cvgen import CHROME, FACTS
 from pathlib import Path
 
+PORTALS = ROOT / "docs/handover/szablony/portale.json"
 SRC = ROOT / "docs/handover/szablony/nowa-osoba"
 PLACE = {"cv.json": "candidate/cv.json"}
 TODO = "UZUPELNIJ"
@@ -24,6 +26,15 @@ TABS = {
                   "Kategoria stanowiska", "ID oferty", "Data pierwszej odpowiedzi", "Data pierwszego zaproszenia", "Data oferty zatrudnienia", "Dowód wysyłki"],
 }
 
+LISTS = {
+    "Znalezione oferty": {"L": ["Nowa", "Do rozważenia", "Oczekuje na zatwierdzenie", "Do poprawy", "Zatwierdzona", "Zaaplikowano",
+                                "Oferta odrzucona", "Pominięta", "Nieaktualna"], "O": ["Aktywna", "Niepotwierdzona", "Nieaktualna"]},
+    "Aplikacje": {"N": ["Wysłano", "Potwierdzono otrzymanie", "Odpowiedź pracodawcy", "Zaproszenie na rozmowę", "Rozmowa zaplanowana",
+                        "Po rozmowie", "Oferta zatrudnienia", "Odrzucono", "Brak odpowiedzi", "Wycofano aplikację"]},
+}
+DATES = {"Znalezione oferty": "BMP", "Aplikacje": "FOPTUV"}
+WIDE = {"Znalezione oferty": "CDGKR", "Aplikacje": "BCGIQ"}
+
 
 def workbook(path):
     """Minimalny .xlsx z nagłówkami; Google Sheets otwiera go po wgraniu na Dysk."""
@@ -33,13 +44,17 @@ def workbook(path):
     head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", f'{head}<Types xmlns="{pkg}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-                   + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(1, len(TABS) + 1)) + "</Types>")
+                   + "".join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in range(1, len(TABS) + 1)) + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')
         z.writestr("_rels/.rels", f'{head}<Relationships xmlns="{pkg}/relationships"><Relationship Id="r1" Type="{office}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
         z.writestr("xl/workbook.xml", f'{head}<workbook {ns} xmlns:r="{office}"><sheets>' + "".join(f'<sheet name="{n}" sheetId="{i}" r:id="r{i}"/>' for i, n in enumerate(TABS, 1)) + "</sheets></workbook>")
-        z.writestr("xl/_rels/workbook.xml.rels", f'{head}<Relationships xmlns="{pkg}/relationships">' + "".join(f'<Relationship Id="r{i}" Type="{office}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in range(1, len(TABS) + 1)) + "</Relationships>")
-        for i, cols in enumerate(TABS.values(), 1):
-            cells = "".join(f'<c r="{chr(64 + k)}1" t="inlineStr"><is><t>{escape(c)}</t></is></c>' for k, c in enumerate(cols, 1))
-            z.writestr(f"xl/worksheets/sheet{i}.xml", f'{head}<worksheet {ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData><row r="1">{cells}</row></sheetData></worksheet>')
+        z.writestr("xl/_rels/workbook.xml.rels", f'{head}<Relationships xmlns="{pkg}/relationships">' + "".join(f'<Relationship Id="r{i}" Type="{office}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in range(1, len(TABS) + 1)) + f'<Relationship Id="s1" Type="{office}/styles" Target="styles.xml"/></Relationships>')
+        z.writestr("xl/styles.xml", f'{head}<styleSheet {ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>')
+        for i, (tab, cols) in enumerate(TABS.items(), 1):
+            cells = "".join(f'<c r="{chr(64 + k)}1" s="2" t="inlineStr"><is><t>{escape(c)}</t></is></c>' for k, c in enumerate(cols, 1))
+            letters = [chr(64 + k) for k in range(1, len(cols) + 1)]
+            widths = "".join(f'<col min="{k}" max="{k}" width="{40 if c in WIDE[tab] else 18}" customWidth="1" style="{int(c in DATES[tab])}"/>' for k, c in enumerate(letters, 1))
+            rules = "".join(f'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{c}2:{c}2000"><formula1>"{escape(",".join(v))}"</formula1></dataValidation>' for c, v in LISTS[tab].items())
+            z.writestr(f"xl/worksheets/sheet{i}.xml", f'{head}<worksheet {ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>{widths}</cols><sheetData><row r="1">{cells}</row></sheetData><dataValidations count="{len(LISTS[tab])}">{rules}</dataValidations></worksheet>')
 
 
 def create():
@@ -55,9 +70,11 @@ def create():
 
 
 def review(*args):
-    r = subprocess.run(["npm", "run", "-s", "review", "--", "answer", *args], cwd=ROOT, capture_output=True, text=True)
+    if DATA != ROOT / ".data":
+        sys.exit("Panel zapisuje dane tylko w .data tej kopii repozytorium; uruchom bez PRACKA_DATA.")
+    r = subprocess.run(["npm", "run", "-s", "review", "--", *args], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
-        sys.exit(f"npm run review -- answer {args[0]}: {(r.stderr or r.stdout).strip()[-300:]}")
+        sys.exit(f"npm run review -- {' '.join(args[:2])}: {(r.stderr or r.stdout).strip()[-300:]}")
     return r.stdout
 
 
@@ -67,8 +84,16 @@ def questions():
 
 
 def in_bank():
-    out = review("list")
+    out = review("answer", "list")
     return {a["question"]: a["answer"] for a in json.loads(out[out.index("["):])}
+
+
+def portals():
+    """Wskazówki o portalach zebrane w poprzednich rekrutacjach."""
+    notes = [(p, n) for p, ns in load(PORTALS).items() if p != "_opis" for n in ns]
+    for p, n in notes:
+        review("portal", "note", p, n)
+    print(f"Wskazówki o portalach w panelu: {len(notes)}")
 
 
 def bank():
@@ -81,7 +106,7 @@ def bank():
         sys.exit("W banku jest już inna odpowiedź. Ustal z osobą, która jest aktualna, i popraw ją w panelu albo w pytania.json:\n– " + "\n– ".join(diff))
     for q, a in new.items():
         if not old.get(q):
-            review("set", q, str(a))
+            review("answer", "set", q, str(a))
     print(f"Bank odpowiedzi: {len(new)} z {len(new)} pytań.")
 
 
@@ -135,6 +160,8 @@ def check():
         lost = [q for q in questions() if not saved.get(q)]
         if lost:
             bad.append(f"bank odpowiedzi: brakuje {len(lost)} odpowiedzi z pytania.json; uruchom new_person.py bank")
+    if DATA == ROOT / ".data" and not json.loads(review("portal", "get", "pracuj.pl"))["notes"]:
+        bad.append("brak wskazówek o portalach; uruchom new_person.py portals")
     if not Path(CHROME).exists():
         bad.append("brak Google Chrome (potrzebny do PDF)")
     if bad:
@@ -144,4 +171,4 @@ def check():
 
 
 if __name__ == "__main__":
-    {"create": create, "bank": bank, "check": check}.get(sys.argv[1] if len(sys.argv) == 2 else "", lambda: sys.exit(__doc__))()
+    {"create": create, "portals": portals, "bank": bank, "check": check}.get(sys.argv[1] if len(sys.argv) == 2 else "", lambda: sys.exit(__doc__))()
