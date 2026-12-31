@@ -1,5 +1,49 @@
 # JobPilot
 
+## Agent, który szuka pracy: zacznij tutaj
+
+Agent (Claude Code albo Codex) szuka ofert, robi do każdej osobne CV, czeka na Twoją akceptację w panelu i wysyła. Repozytorium działa dla dowolnej osoby; jej dane są tylko na jej komputerze, w katalogu `.data/`.
+
+### Co przygotować (szczegóły: [konta i połączenia](docs/handover/konta-i-polaczenia.md))
+
+| Krok | Co                                                                                            | Kto             |
+| ---- | --------------------------------------------------------------------------------------------- | --------------- |
+| 1    | Nowy **Gmail** tylko do szukania pracy                                                        | osoba           |
+| 2    | Osobny **profil Chrome**, zalogowany tylko na tego Gmaila                                     | osoba           |
+| 3    | Konta na **pracuj.pl** i **OLX** przez „Kontynuuj przez Google”                               | osoba           |
+| 4    | Konektory **Gmail** i **Google Drive** w Claude (albo Codex), połączone z nowym Gmailem       | osoba           |
+| 5    | Rozszerzenie **Claude in Chrome** w tym profilu, na tym samym koncie Claude                   | osoba           |
+| 6    | Pobranie repozytorium: `git clone https://github.com/m-kuczkowski/pracka.git`, potem `npm ci` | agent           |
+| 7    | **Arkusz** na Dysku Google nowego konta, z gotowego pliku startowego                          | osoba lub agent |
+| 8    | CV, rozmowa o preferencjach, bank odpowiedzi                                                  | razem           |
+| 9    | Próba wszystkich połączeń i jedno próbne CV                                                   | agent           |
+
+Haseł nie podawaj na czacie. Jedna kopia repozytorium = jedna osoba.
+
+### Pierwsza wiadomość do agenta
+
+```text
+Przeczytaj AGENTS.md i docs/handover/README.md. Zaczynamy z nową osobą: poprowadź mnie
+krok po kroku przez docs/handover/konta-i-polaczenia.md, a potem 00-nowa-osoba.md.
+Po każdym kroku sprawdź, czy działa. Niczego nie wysyłaj bez mojej akceptacji w panelu.
+```
+
+### Codzienna praca
+
+| Napisz                                   | Co się stanie                                         |
+| ---------------------------------------- | ----------------------------------------------------- |
+| „Znajdź nowe oferty i stwórz CV do nich” | nowe wiersze w arkuszu i CV w panelu                  |
+| „Gotowe, wysyłaj”                        | wysyłka wszystkich zaakceptowanych CV, po kilka naraz |
+| „Co czeka na mnie?”                      | zaproszenia, pytania, kliknięcia, terminy             |
+
+Formularze wypełniają szybkie, lekkie modele (Haiku), sprawdza je drugi model (Sonnet), a główny agent tylko zatwierdza i klika „Wyślij”. Cel: średnio do 40 sekund na ofertę ([wysyłka](docs/handover/07-wysylka.md)).
+
+Pełna instrukcja dla agenta: [docs/handover/README.md](docs/handover/README.md). Przewodnik dla osoby: [dla-osoby.md](docs/handover/dla-osoby.md).
+
+---
+
+## Aplikacja webowa JobPilot (osobna część, niepotrzebna do powyższego)
+
 Prywatny panel pracy w Szwajcarii dla maksymalnie dwóch zaproszonych osób. Obecnie skonfigurowano jednego administratora. Interfejs po polsku, oryginalne tytuły ofert po niemiecku/angielsku. Next.js 16.4, React 19.3, TypeScript strict, Tailwind 4, komponent Button oparty na wzorcu shadcn/Radix, Supabase Auth/PostgreSQL/Storage, OpenAI Responses API.
 
 ## Uruchomienie lokalne

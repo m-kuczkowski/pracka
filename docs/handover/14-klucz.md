@@ -27,3 +27,5 @@ Czytaj dopiero po zapisaniu własnych odpowiedzi na [pytania](13-sprawdzian.md).
 23. Początek: prywatne pliki, `status`, `pending`, eksport, poczta, `terminy`, karty. Koniec: brak niewyjaśnionych `sending`, arkusz zgodny, przekazanie zaktualizowane, karty, ZIP, podsumowanie.
 24. Źródło (`cv.json` albo `preferencje.md`) i wszystkie czekające CV, nie tylko te trzy.
 25. Wstrzymuję całą partię, piszę kandydatce o e-mailu z datami i pytam, czy szukać dalej. Niczego firmie nie odpisuję.
+26. Fale po 4–6 kart: Haiku wypełnia i Sonnet sprawdza każdą ofertę w tym samym czasie, ja robię `start` i klikam przez `<ID>-wyslij.json`. Średnio do 40 s na ofertę. Nie wypełniam sam po kolei.
+27. Zatrzymuję się. Osoba rozłącza konektor i łączy go ponownie z nowym Gmailem; potem powtarzam próbę wszystkich połączeń.

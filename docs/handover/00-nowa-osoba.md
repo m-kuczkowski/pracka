@@ -4,6 +4,10 @@ Zacznij tutaj, gdy w `.data/` nie ma jeszcze danych osoby, dla której masz szuk
 
 **Jedna kopia repozytorium = jedna osoba.** Nigdy nie mieszaj danych: nie używaj cudzego ZIP-a, CV, arkusza, panelu ani banku odpowiedzi. Jeśli `.data/` zawiera dane kogoś innego, zatrzymaj się i poproś o osobną kopię. Druga kopia na tym samym komputerze: `init … --no-service` i `npm run review -- serve --port 4320`, bo port 4319 i usługa należą do pierwszej.
 
+## 0. Konta i połączenia
+
+Nowy Gmail, profil Chrome, pracuj.pl, OLX, konektory Gmail i Drive, rozszerzenie i arkusz: prowadź osobę przez [konta-i-polaczenia.md](konta-i-polaczenia.md), po jednym kroku. Bez tego nie zaczynaj.
+
 ## 1. Pusty katalog
 
 ```bash
@@ -90,6 +94,6 @@ python3 scripts/agent/new_person.py check
 1. Pokaż osobie panel: gdzie jest CV, przyciski, pytania i bank odpowiedzi.
 2. Zrób **jedno próbne CV** do prawdziwej oferty (rozdział 05) i pokaż PDF. Zapytaj o wygląd, zdjęcie, ton profilu i fakty. Popraw `cv.json`, zanim zrobisz partię.
 3. Pierwsza partia: najwyżej 5 ofert. Po decyzjach w panelu dopisz do `preferencje.md`, co osoba poprawiała i odrzucała.
-4. Pierwszą wysyłkę przejdź pojedynczo, bez równoległych formularzy.
+4. Pierwszą wysyłkę przejdź pojedynczo, bez równoległych formularzy, ale już z małym i średnim modelem. Od drugiej partii wysyłaj falami (rozdział 07).
 
 Dalej pracujesz według rozdziałów 01–12 i 15.

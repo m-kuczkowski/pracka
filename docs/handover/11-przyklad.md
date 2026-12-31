@@ -73,6 +73,8 @@ python3 scripts/agent/form_tasks.py pracuj 20260105-004 123456 "Przykład Sp. z 
 
 Mały model: `GOTOWE CV … - PRZYKLAD BIURO.pdf`. Średni model: `OK`. Twój zrzut się zgadza.
 
+Przy większej liczbie ofert zamiast tego kroku robisz falę: jedna lista, wszystkie karty i subagenci naraz (rozdział [07](07-wysylka.md), „Fala”).
+
 **11. Wysłanie:**
 
 ```bash

@@ -5,7 +5,7 @@
 - macOS, Node 24, Python 3.9+, Google Chrome.
 - Dostęp do kont kandydatki **zalogowanych przez nią samą** w Chrome: Google (arkusz, Gmail), pracuj.pl, OLX.
 - Rozszerzenie przeglądarkowe, które umie klikać, czytać stronę, uruchamiać JavaScript i **wgrywać pliki** (Claude in Chrome). Wbudowana przeglądarka Claude nie wgrywa plików, więc nie nadaje się do wysyłki.
-- Konektory: Google Drive (eksport arkusza) i Gmail (potwierdzenia, zaproszenia).
+- Konektory: Google Drive (eksport arkusza) i Gmail (potwierdzenia, zaproszenia), połączone z kontem Google tej osoby. Zakładanie kont i łączenie krok po kroku: [konta-i-polaczenia.md](konta-i-polaczenia.md).
 
 ## Instalacja (wykonuje agent)
 

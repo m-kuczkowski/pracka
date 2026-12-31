@@ -61,6 +61,7 @@ Na początku każdej sesji wykonaj `status`: pokazuje, co jest w toku, w tym ofe
    - Odpowiedzi opisowe (np. „Dlaczego chcesz u nas pracować?”) i list motywacyjny pisz na podstawie faktów z CV.
 4. Przekaż pakiet do przeglądu (`add` z `--answer` dla przygotowanych odpowiedzi i `--cover-letter`, jeśli list jest wymagany; sekcja „Przegląd CV”) i ustaw „Oczekuje na zatwierdzenie”. Przejdź do następnej oferty. Od tej chwili rezerwacja jest trwała do decyzji. W razie rezygnacji przed wysyłką ustaw właściwy status i wykonaj `release`.
 5. Po akceptacji i aktualizacji arkusza przygotuj wysyłkę:
+   - Formularze wypełniają subagenci: mały model (Haiku) wypełnia, średni (Sonnet) sprawdza, po 4–9 ofert naraz. To stałe polecenie użytkownika. Główny model robi tylko `start`, klika „Wyślij” i zapisuje wynik. Dokładnie: [handover/07-wysylka.md](handover/07-wysylka.md), „Fala”.
    - Przed otwarciem portalu wykonaj `portal get <adres oferty>` i skorzystaj z zapisanych wskazówek (logowanie, położenie przycisku „Aplikuj”, kroki formularza, pułapki).
    - Wypełnij formularz zatwierdzonymi odpowiedziami z pakietu i bankiem (`answer get`), a następnie załącz dokładnie zatwierdzony plik.
    - Pytanie spoza pakietu i banku: przy danych faktograficznych (np. data, liczba lat doświadczenia) wykonaj `ask` i wróć do oferty po odpowiedzi. Pytania opisowe uzupełniaj na podstawie faktów z CV.

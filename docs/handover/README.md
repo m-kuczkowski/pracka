@@ -11,6 +11,7 @@ W repozytorium nie ma i nie może być danych żadnej osoby, także gdy jest pry
 | Plik                                           | O czym                                                                                           |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [00-nowa-osoba.md](00-nowa-osoba.md)           | tylko na początku: CV, rozmowa, preferencje, arkusz, pierwsze CV                                 |
+| [konta-i-polaczenia.md](konta-i-polaczenia.md) | nowa osoba: Gmail, profil Chrome, pracuj.pl, OLX, konektory, arkusz                              |
 | [01-zasady.md](01-zasady.md)                   | czego nie wolno, kiedy pytać, jak rozmawiać z kandydatką                                         |
 | [02-konfiguracja.md](02-konfiguracja.md)       | nowy komputer, pakiet prywatny, przeglądarka, różnice Claude/Codex                               |
 | [03-arkusz.md](03-arkusz.md)                   | zakładki, kolumny, statusy, bezpieczna edycja w Chrome                                           |
@@ -41,7 +42,7 @@ Gdy ten katalog mówi co innego niż [docs/agents.md](../agents.md), ważniejszy
 5 PANEL       cv_add.py → arkusz: „Oczekuje na zatwierdzenie”
 6 DECYZJA     kandydatka klika w panelu, pisze „Gotowe, wysyłaj”
 7 ARKUSZ      pending → arkusz: „Zatwierdzona” → ack
-8 FORMULARZ   mały model wypełnia → średni sprawdza → główny sprawdza
+8 FORMULARZ   fala 4–9 ofert naraz: małe modele wypełniają → średnie sprawdzają
 9 WYŚLIJ      start (musi być „sending”) → główny agent klika „Wyślij”
 10 ZAPISZ     potwierdzenie strony + e-mail → sent → arkusz, Aplikacje, rejestr, notatka o portalu
 11 ŚLEDŹ      poczta → status w Aplikacjach → rozmowa, test albo odmowa
@@ -70,23 +71,23 @@ Gdy ten katalog mówi co innego niż [docs/agents.md](../agents.md), ważniejszy
 
 Uruchamiaj z katalogu głównego repo. Większość skryptów bez argumentów pokazuje pomoc; `review_many.py` i `pack_private.py` pokazują ją po `--help`, a `pack_private.py` bez argumentów od razu tworzy ZIP.
 
-| Skrypt                                                       | Do czego                                                                                           |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `scripts/agent/new_person.py`                                | start nowej osoby (`create`), zapis odpowiedzi do banku (`bank`) i kontrola kompletności (`check`) |
-| `npm run review -- …`                                        | rezerwacje, panel, decyzje, bank odpowiedzi, notatki o portalach                                   |
-| `scripts/agent/sheet.py`                                     | odczyt eksportu arkusza, różnice, bloki do wklejenia, kontrola po edycji                           |
-| `scripts/agent/search_portals.py`                            | nowe ogłoszenia z RocketJobs, aplikuj.pl, praca.pl, OLX                                            |
-| `search_portals.py js`, `scripts/agent/js/pracuj-details.js` | lista i szczegóły ofert pracuj.pl (w karcie Chrome)                                                |
-| `scripts/agent/fetch_offers.py`                              | treść ogłoszeń spoza pracuj.pl                                                                     |
-| `scripts/agent/new_rows.py`                                  | ID i wiersze nowych ofert                                                                          |
-| `scripts/agent/cv_build.py`                                  | partia CV: `spec.txt` → PDF                                                                        |
-| `scripts/agent/cv_letter.py`                                 | list motywacyjny w PDF                                                                             |
-| `scripts/agent/cv_add.py`                                    | rezerwacja i dodanie partii do panelu                                                              |
-| `scripts/agent/form_tasks.py`                                | gotowe zadania dla małego i średniego modelu                                                       |
-| `scripts/agent/js/form-*.js`, `shadow-upload-*.js`           | odczyt, wypełnianie i wgrywanie plików                                                             |
-| `scripts/agent/review_many.py`                               | `reserve`, `ack`, `start`, `sent` dla wielu ofert                                                  |
-| `scripts/agent/applied_rows.py`                              | wiersze „Aplikacje”, zmiany statusów, rejestr                                                      |
-| `scripts/agent/pack_private.py`                              | ZIP z prywatnymi danymi na inny komputer                                                           |
+| Skrypt                                                       | Do czego                                                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/agent/new_person.py`                                | start nowej osoby (`create`), wskazówki o portalach (`portals`), zapis odpowiedzi do banku (`bank`) i kontrola kompletności (`check`) |
+| `npm run review -- …`                                        | rezerwacje, panel, decyzje, bank odpowiedzi, notatki o portalach                                                                      |
+| `scripts/agent/sheet.py`                                     | odczyt eksportu arkusza, różnice, bloki do wklejenia, kontrola po edycji                                                              |
+| `scripts/agent/search_portals.py`                            | nowe ogłoszenia z RocketJobs, aplikuj.pl, praca.pl, OLX                                                                               |
+| `search_portals.py js`, `scripts/agent/js/pracuj-details.js` | lista i szczegóły ofert pracuj.pl (w karcie Chrome)                                                                                   |
+| `scripts/agent/fetch_offers.py`                              | treść ogłoszeń spoza pracuj.pl                                                                                                        |
+| `scripts/agent/new_rows.py`                                  | ID i wiersze nowych ofert                                                                                                             |
+| `scripts/agent/cv_build.py`                                  | partia CV: `spec.txt` → PDF                                                                                                           |
+| `scripts/agent/cv_letter.py`                                 | list motywacyjny w PDF                                                                                                                |
+| `scripts/agent/cv_add.py`                                    | rezerwacja i dodanie partii do panelu                                                                                                 |
+| `scripts/agent/form_tasks.py`                                | gotowe zadania dla małego i średniego modelu; `fala` dla wielu ofert naraz                                                            |
+| `scripts/agent/js/form-*.js`, `shadow-upload-*.js`           | odczyt, wypełnianie i wgrywanie plików                                                                                                |
+| `scripts/agent/review_many.py`                               | `reserve`, `ack`, `start`, `sent` dla wielu ofert                                                                                     |
+| `scripts/agent/applied_rows.py`                              | wiersze „Aplikacje”, zmiany statusów, rejestr                                                                                         |
+| `scripts/agent/pack_private.py`                              | ZIP z prywatnymi danymi na inny komputer                                                                                              |
 
 ## Tylko ćwiczenie
 

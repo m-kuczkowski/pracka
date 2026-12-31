@@ -27,3 +27,5 @@ Pytania dotyczą zmyślonej osoby: niemiecki A2, bez sprzedaży. Zanim zaczniesz
 23. Od czego zaczynasz, a czym kończysz każdą sesję?
 24. Kandydatka w trzech CV napisała tę samą uwagę. Co zmieniasz?
 25. Przed wysłaniem partii widzisz w poczcie e-mail o podpisaniu umowy z inną firmą. Co robisz?
+26. Masz 30 zaakceptowanych CV na pracuj.pl. Który model co robi, ile ofert naraz i jakie ma być tempo?
+27. Konektor Gmail pokazuje skrzynkę innej osoby. Co robisz?

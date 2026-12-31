@@ -14,6 +14,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Przed pierwszą pracą przeczytaj w całości [docs/handover/README.md](docs/handover/README.md) i rozdziały 01–12 i 15, `.data/preferencje.md`, `.data/PRZEKAZANIE-PRYWATNE.md`, `.data/form-guide.md`, a potem rozwiąż [sprawdzian](docs/handover/13-sprawdzian.md) (klucz jest w osobnym pliku). Skrót poleceń i konfiguracja: [docs/agents.md](docs/agents.md).
 
+**Wysyłka idzie lekkimi modelami, równolegle.** Użytkownik na stałe prosi o subagentów: mały model (Haiku) wypełnia, średni (Sonnet) sprawdza, po kilka ofert naraz ([rozdział 07](docs/handover/07-wysylka.md), „Fala”). Główny, największy model nie wypełnia formularzy; robi `start` i klika „Wyślij”. Cel: średnio do 40 s na ofertę.
+
 Danych kandydatki i plików z `.data/` nigdy nie zapisuj w repozytorium, także gdy jest prywatne.
 
 Na nowym komputerze, przed pierwszą pracą, wykonaj sekcję „Konfiguracja komputera (wykonuje agent)”: `npm ci`, potem `npm run review -- init --agent codex` (Codex) albo `--agent claude` (Claude Code). Jeśli przenosisz pracę tej samej osoby, najpierw rozpakuj jej prywatny ZIP w katalogu repozytorium. Klucze ani baza danych nie są potrzebne; panel działa lokalnie.
