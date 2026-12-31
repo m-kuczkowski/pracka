@@ -46,11 +46,11 @@ npm run -s review -- wait --timeout 0.1
 
 Sprawdź też, które CV nie mają decyzji, i powiedz o nich. Nie wysyłaj ich.
 
-| Decyzja | Kolejność |
-|---|---|
-| zaakceptowana | arkusz „Zatwierdzona” → kontrola eksportem → `ack` → wysyłka |
-| do poprawy | arkusz „Do poprawy” → `ack` → nowe CV → `add` z tym samym ID → „Oczekuje na zatwierdzenie” |
-| odrzucona | arkusz „Oferta odrzucona” + powód → `ack` → `release` |
+| Decyzja       | Kolejność                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| zaakceptowana | arkusz „Zatwierdzona” → kontrola eksportem → `ack` → wysyłka                               |
+| do poprawy    | arkusz „Do poprawy” → `ack` → nowe CV → `add` z tym samym ID → „Oczekuje na zatwierdzenie” |
+| odrzucona     | arkusz „Oferta odrzucona” + powód → `ack` → `release`                                      |
 
 ```bash
 python3 scripts/agent/review_many.py ack 20260105-004 20260105-007
@@ -64,12 +64,12 @@ Zanim zapytasz, szukaj odpowiedzi: 1) tabela „Dane” w `form-guide.md`, 2) `n
 
 `answer get` zwraca podobne pytania z oceną `score`. Sprawdź treść: „wynagrodzenie na pół etatu” to nie to samo co „wynagrodzenie”.
 
-| Rodzaj pytania | Co robić |
-|---|---|
-| fakt (lata doświadczenia, data, kwota, narzędzie, gotowość) | brak odpowiedzi → `ask`, nigdy nie zgaduj |
-| opisowe (dlaczego my, opisz sytuację) | napisz z faktów CV; jeśli potrzebna jest prawdziwa historia, której nie znasz → `ask` |
-| zgoda, regulamin | pytanie na czacie (rozdział 01) |
-| nieobowiązkowe | pomiń |
+| Rodzaj pytania                                              | Co robić                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| fakt (lata doświadczenia, data, kwota, narzędzie, gotowość) | brak odpowiedzi → `ask`, nigdy nie zgaduj                                             |
+| opisowe (dlaczego my, opisz sytuację)                       | napisz z faktów CV; jeśli potrzebna jest prawdziwa historia, której nie znasz → `ask` |
+| zgoda, regulamin                                            | pytanie na czacie (rozdział 01)                                                       |
+| nieobowiązkowe                                              | pomiń                                                                                 |
 
 ```bash
 npm run -s review -- ask "Przykład (logistyka, zdalnie): 1) Ile lat pracowałaś przy imporcie lub eksporcie? 2) Które dokumenty sama przygotowywałaś: faktury, listy pakowe, świadectwa pochodzenia, żadne?" --offer OF-20260105-004 --context "Przykład, Junior Logistics Specialist"

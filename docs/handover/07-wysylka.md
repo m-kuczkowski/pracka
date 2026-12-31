@@ -2,11 +2,11 @@
 
 ## Role
 
-| Kto | Co robi | Czego nie robi |
-|---|---|---|
-| **mały model** (Haiku) | otwiera formularz, wpisuje dane, wgrywa CV | nie klika „Wyślij”, nie usuwa plików, nie zgaduje |
-| **średni model** (Sonnet) | niezależnie odczytuje formularz, odpowiada `OK` albo `STOP: powód` | nic nie klika i nie wpisuje |
-| **główny agent** | przygotowuje zadania, patrzy na formularz, robi `start`, **klika „Wyślij”**, sprawdza potwierdzenie, zapisuje | nie wysyła po `STOP` ani bez `sending` |
+| Kto                       | Co robi                                                                                                       | Czego nie robi                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **mały model** (Haiku)    | otwiera formularz, wpisuje dane, wgrywa CV                                                                    | nie klika „Wyślij”, nie usuwa plików, nie zgaduje |
+| **średni model** (Sonnet) | niezależnie odczytuje formularz, odpowiada `OK` albo `STOP: powód`                                            | nic nie klika i nie wpisuje                       |
+| **główny agent**          | przygotowuje zadania, patrzy na formularz, robi `start`, **klika „Wyślij”**, sprawdza potwierdzenie, zapisuje | nie wysyła po `STOP` ani bez `sending`            |
 
 Cel: średnio do 40 s na aplikację w partii. Na pracuj.pl oba modele pracują równocześnie. Pojedynczy formularz firmy trwa zwykle 75–90 s, dlatego prowadź kilka naraz. Oszczędzasz, prowadząc kilka ofert równolegle i łącząc akcje, nie pomijając kontroli. Trudne formularze (shadow DOM, nietypowe listy) wypełnia główny agent sam; średni model i tak sprawdza.
 
@@ -42,6 +42,7 @@ Przeczytaj <repo>/.data/work/zadania/OF-20260105-004-sonnet.txt i wykonaj. Narz�
 ```
 
 **4. Wyniki.** Oczekiwane: `GOTOWE CV Imię Nazwisko - PRZYKLAD BIURO.pdf` i `OK`.
+
 - `LIMIT CV` → okno z listą plików zostaje otwarte. Jeśli masz zgodę na tę partię: usuń **jeden** plik, który jest w rejestrze jako wysłany. „Usuń” działa od razu, a nowe CV wgrywa się samo. Potem sprawdź nazwę pliku i powtórz kontrolę.
 - Raportowi małego modelu nie ufaj na słowo: w teście podał, że zgoda jest odznaczona, choć była zaznaczona. Liczy się odczyt pól i kontrola średniego modelu.
 - `STOP` → popraw i uruchom kontrolę jeszcze raz. Nie uznawaj `STOP` za pomyłkę bez obejrzenia formularza.
@@ -86,13 +87,13 @@ python3 scripts/agent/review_many.py sent 20260105-004
 
 ## Wynik wysyłki
 
-| Co widzisz | Zrób |
-|---|---|
-| strona potwierdzenia | `sent` |
-| brak reakcji, błąd, wygasła sesja | `unclear`, potem poczta i historia portalu. Nie klikaj „Wyślij” drugi raz w ciemno |
-| e-mail potwierdzający po `unclear` | `sent` |
-| na pewno nie doszło | po sprawdzeniu ponów i dopiero wtedy `sent` |
-| CAPTCHA | procedura poniżej |
+| Co widzisz                         | Zrób                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| strona potwierdzenia               | `sent`                                                                             |
+| brak reakcji, błąd, wygasła sesja  | `unclear`, potem poczta i historia portalu. Nie klikaj „Wyślij” drugi raz w ciemno |
+| e-mail potwierdzający po `unclear` | `sent`                                                                             |
+| na pewno nie doszło                | po sprawdzeniu ponów i dopiero wtedy `sent`                                        |
+| CAPTCHA                            | procedura poniżej                                                                  |
 
 ### Gdy „Wyślij” musi kliknąć kandydatka (CAPTCHA, kod)
 

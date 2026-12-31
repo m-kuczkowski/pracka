@@ -25,7 +25,11 @@ Najnowsze wskazówki są w panelu: `npm run -s review -- portal get <adres>`. Po
 - Kandydatka jest zalogowana. „Aplikuj” to link `a`:
 
 ```js
-const a=[...document.querySelectorAll('a')].find(x=>x.innerText.trim()=='Aplikuj'&&x.offsetParent);if(a)a.click();[document.title,!!a]
+const a = [...document.querySelectorAll('a')].find(
+  (x) => x.innerText.trim() == 'Aplikuj' && x.offsetParent,
+);
+if (a) a.click();
+[document.title, !!a];
 ```
 
 - Imię, nazwisko, telefon (9 cyfr) → przy CV „Zmień” → wgraj plik do ukrytego pola → sprawdź nazwę → „Aplikuj”.
@@ -47,25 +51,25 @@ const a=[...document.querySelectorAll('a')].find(x=>x.innerText.trim()=='Aplikuj
 
 ## Pozostałe
 
-| Portal | Konto | Uwagi |
-|---|---|---|
-| Ashby | nie | jedna strona; CV do „Resume”, nie „Autofill”; przyciski Yes/No klikaj; sukces: zielony pasek |
-| Greenhouse | nie | telefon: kraj Poland, potem numer; listy: wpisz i Enter; czasem kod z e-maila (wpisuje kandydatka) |
-| Workable | nie | na końcu bywa „Verify you are human” |
-| Lever | nie | hCaptcha czasem; sprawdź nazwę pliku przy polu |
-| Breezy | nie | adres oferty + `/apply`; CV najpierw, potem popraw historię pracy; imię, e-mail, telefon wpisz kliknięciem; klauzula obowiązkowa; sukces `/apply/submitted` |
-| SmartRecruiters | nie | shadow DOM; drugi krok z pytaniami i zgodami: tylko ta rekrutacja |
-| Traffit | nie | listy trzeba otworzyć i kliknąć; pensja tylko cyfry; bywa ukryta zgoda |
-| Elevato | nie | „Dostępność” jest obowiązkową listą; jedyny checkbox to przyszłe rekrutacje (pusty); błąd po wysłaniu → `unclear` |
-| Recruitee | nie | bywa pytanie wideo i pytania opisowe |
-| ApplyToJob (JazzHR) | nie | czasem „Human Check” |
-| Manatal (careers-page.com) | nie | obowiązkowy regulamin → zgoda |
-| BambooHR | nie | reCAPTCHA na końcu |
-| TestedRecruits | nie | „Apply Now” = akceptacja regulaminu; potem ok. 1 h testu dla kandydatki |
-| GoWork | nie | „Aplikuj bez konta”; obowiązkowy regulamin → zgoda |
-| Lidl (SAP easyapply) | bez hasła | rejestracja → zgoda; na końcu CAPTCHA; widoczność profilu: tylko te stanowiska |
-| Workday, SuccessFactors, Avature | **tak** | `WYMAGA KONTA`; po założeniu przez kandydatkę wypełniasz w jej sesji |
-| Indeed, LinkedIn Easy Apply | **tak** | nie obchodź logowania |
+| Portal                           | Konto     | Uwagi                                                                                                                                                       |
+| -------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ashby                            | nie       | jedna strona; CV do „Resume”, nie „Autofill”; przyciski Yes/No klikaj; sukces: zielony pasek                                                                |
+| Greenhouse                       | nie       | telefon: kraj Poland, potem numer; listy: wpisz i Enter; czasem kod z e-maila (wpisuje kandydatka)                                                          |
+| Workable                         | nie       | na końcu bywa „Verify you are human”                                                                                                                        |
+| Lever                            | nie       | hCaptcha czasem; sprawdź nazwę pliku przy polu                                                                                                              |
+| Breezy                           | nie       | adres oferty + `/apply`; CV najpierw, potem popraw historię pracy; imię, e-mail, telefon wpisz kliknięciem; klauzula obowiązkowa; sukces `/apply/submitted` |
+| SmartRecruiters                  | nie       | shadow DOM; drugi krok z pytaniami i zgodami: tylko ta rekrutacja                                                                                           |
+| Traffit                          | nie       | listy trzeba otworzyć i kliknąć; pensja tylko cyfry; bywa ukryta zgoda                                                                                      |
+| Elevato                          | nie       | „Dostępność” jest obowiązkową listą; jedyny checkbox to przyszłe rekrutacje (pusty); błąd po wysłaniu → `unclear`                                           |
+| Recruitee                        | nie       | bywa pytanie wideo i pytania opisowe                                                                                                                        |
+| ApplyToJob (JazzHR)              | nie       | czasem „Human Check”                                                                                                                                        |
+| Manatal (careers-page.com)       | nie       | obowiązkowy regulamin → zgoda                                                                                                                               |
+| BambooHR                         | nie       | reCAPTCHA na końcu                                                                                                                                          |
+| TestedRecruits                   | nie       | „Apply Now” = akceptacja regulaminu; potem ok. 1 h testu dla kandydatki                                                                                     |
+| GoWork                           | nie       | „Aplikuj bez konta”; obowiązkowy regulamin → zgoda                                                                                                          |
+| Lidl (SAP easyapply)             | bez hasła | rejestracja → zgoda; na końcu CAPTCHA; widoczność profilu: tylko te stanowiska                                                                              |
+| Workday, SuccessFactors, Avature | **tak**   | `WYMAGA KONTA`; po założeniu przez kandydatkę wypełniasz w jej sesji                                                                                        |
+| Indeed, LinkedIn Easy Apply      | **tak**   | nie obchodź logowania                                                                                                                                       |
 
 ## Gdy portal wymaga konta
 
